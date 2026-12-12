@@ -41,7 +41,6 @@ public final class AetheriumCharacterScreen extends Screen {
     }
     private void open(Tab next) { if(client!=null) client.setScreen(new AetheriumCharacterScreen(next)); }
     public void refreshFromServer() { clearAndInit(); }
-    private void clearAndInit() { clearChildren(); init(); }
     @Override public void renderBackground(DrawContext context,int mouseX,int mouseY,float delta) {
         super.renderBackground(context,mouseX,mouseY,delta);
         context.fillGradient(left,top,left+panelWidth,top+panelHeight,0xF01B1438,0xF0090914);
