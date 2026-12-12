@@ -41,7 +41,9 @@ public final class AetheriumInventoryScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("Mochila"),
                         b -> {
                             if (client != null && client.player != null) {
-                                client.setScreen(new InventoryScreen(client.player));
+                                client.setScreen(client.player.isCreative()
+                                        ? new InventoryScreen(client.player)
+                                        : new AetheriumBagScreen());
                             }
                         })
                 .dimensions(left + 8, top + panelHeight - 24, 90, 18)
