@@ -4,6 +4,7 @@ import com.aetherium.visuals.client.effects.CelestialWaterControls;
 import com.aetherium.visuals.client.effects.CelestialWaterRenderer;
 import com.aetherium.visuals.client.effects.DraconicLavaControls;
 import com.aetherium.visuals.client.effects.DraconicLavaRenderer;
+import com.aetherium.visuals.client.effects.WorldAmbientParticles;
 import com.aetherium.visuals.client.network.WorldThemeNetworking;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
@@ -21,6 +22,7 @@ public final class AetheriumVisualsClient implements ClientModInitializer {
         DraconicLavaRenderer.register();
         DraconicLavaControls.register();
         WorldThemeNetworking.register();
-        LOGGER.info("AETHERIUM VISUALS 0.3.0 initialized for Minecraft 1.21.4");
+        WorldAmbientParticles.register();
+        LOGGER.info("AETHERIUM VISUALS 0.4.0 initialized for Minecraft 1.21.4");
     }
 }
