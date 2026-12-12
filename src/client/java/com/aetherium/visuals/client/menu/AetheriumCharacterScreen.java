@@ -12,12 +12,13 @@ public final class AetheriumCharacterScreen extends Screen {
     private static final int GOLD = 0xFFD8B45A;
     private final Tab tab;
     private int page = 0;
+    private boolean requested = false;
     private int left, top, panelWidth, panelHeight;
     public AetheriumCharacterScreen(Tab tab) { super(Text.literal("AETHERIUM · Personaje")); this.tab = tab; }
     @Override protected void init() {
         panelWidth = Math.min(430, width - 12); panelHeight = Math.min(270, height - 12);
         left = (width-panelWidth)/2; top=(height-panelHeight)/2;
-        CharacterMenuNetworking.requestProfile();
+        if (!requested) { requested = true; CharacterMenuNetworking.requestProfile(); }
         addDrawableChild(ButtonWidget.builder(Text.literal("Perfil"), b -> open(Tab.PROFILE)).dimensions(left+10,top+10,70,20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Razas"), b -> open(Tab.RACES)).dimensions(left+86,top+10,70,20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Clases"), b -> open(Tab.CLASSES)).dimensions(left+162,top+10,70,20).build());
@@ -34,7 +35,7 @@ public final class AetheriumCharacterScreen extends Screen {
             }
             addDrawableChild(ButtonWidget.builder(Text.literal("Anterior"), b -> { page=Math.max(0,page-1); clearAndInit(); })
                     .dimensions(left+12,top+panelHeight-30,76,18).build());
-            addDrawableChild(ButtonWidget.builder(Text.literal("Siguiente"), b -> { page++; clearAndInit(); })
+            addDrawableChild(ButtonWidget.builder(Text.literal("Siguiente"), b -> { page = Math.min(page + 1, Math.max(0, (options.size() - 1) / 7)); clearAndInit(); })
                     .dimensions(left+panelWidth-88,top+panelHeight-30,76,18).build());
         }
     }
