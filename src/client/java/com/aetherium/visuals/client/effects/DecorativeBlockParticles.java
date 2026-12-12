@@ -7,6 +7,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
+import com.aetherium.visuals.client.world.WorldVisualState;
 
 /**
  * Lightweight cosmetic accents for AETHERIUM decorative carrier blocks.
@@ -21,6 +22,7 @@ public final class DecorativeBlockParticles {
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.world == null) return;
+            if (!WorldVisualState.isCelestial() && !WorldVisualState.isDraconic()) return;
             if (++tick % 10 != 0) return;
 
             Random random = client.world.random;
