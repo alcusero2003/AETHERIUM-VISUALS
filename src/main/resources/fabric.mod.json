@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "aetherium_visuals",
+  "version": "${version}",
+  "name": "AETHERIUM VISUALS",
+  "description": "Client-side visual engine for AETHERIUM worlds, models, textures and effects.",
+  "authors": ["AETHERIUM"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.aetherium.visuals.client.AetheriumVisualsClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
