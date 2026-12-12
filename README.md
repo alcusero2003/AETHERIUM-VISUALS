@@ -30,4 +30,4 @@ The distributable mod is created in `build/libs/`.
 - Press **V** to toggle the rainbow tint on vanilla water.
 - Press **B** to toggle the ember tint on vanilla lava.
 
-Both effects reuse vanilla fluid textures and do not require shaders. They currently apply globally while enabled; automatic world-specific activation will be connected to the Paper world plugin in a later integration step.
+Both effects reuse vanilla fluid textures and do not require shaders. The AETHERIUM-WORLDS Paper plugin sends the active world theme through the `aetherium:world_theme` plugin-message channel: rainbow water activates only in `aetherium_celestial`, and ember lava only in `aetherium_draconic`. Outside those worlds, both renderers return the vanilla tint. The V and B keys remain available to disable or re-enable their respective effects.
