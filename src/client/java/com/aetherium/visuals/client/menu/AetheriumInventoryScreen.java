@@ -3,70 +3,89 @@ package com.aetherium.visuals.client.menu;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
-import org.lwjgl.glfw.GLFW;
 
-/**
- * Initial AETHERIUM menu shell.
- * The player model and illustrated sections will be integrated from the supplied
- * advanced screen implementation when its source is provided.
- */
 public final class AetheriumInventoryScreen extends Screen {
+    private static final String[] SECTIONS = {
+            "Personaje", "Razas", "Clases", "Habilidades", "Forja", "Misiones", "Reinos",
+            "Facciones", "Dioses", "Bestiario", "Monturas", "Comercio", "Clanes", "Ajustes"
+    };
+    private static final int GOLD = 0xFFD8B45A;
+    private int left, top, panelWidth, panelHeight;
+
     public AetheriumInventoryScreen() {
         super(Text.literal("AETHERIUM"));
     }
 
     @Override
     protected void init() {
-        int panelWidth = Math.min(420, this.width - 32);
-        int buttonWidth = Math.min(180, panelWidth - 32);
-        int buttonLeft = (this.width - buttonWidth) / 2;
-        int firstY = this.height / 2 - 54;
+        panelWidth = Math.min(360, width - 8);
+        panelHeight = Math.min(210, height - 8);
+        left = (width - panelWidth) / 2;
+        top = (height - panelHeight) / 2;
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Personaje"), button -> {})
-                .dimensions(buttonLeft, firstY, buttonWidth, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Razas"), button -> {})
-                .dimensions(buttonLeft, firstY + 24, buttonWidth, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Clases"), button -> {})
-                .dimensions(buttonLeft, firstY + 48, buttonWidth, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Mochila"), button -> {
-                    if (client != null && client.player != null) {
-                        client.setScreen(new InventoryScreen(client.player));
-                    }
-                })
-                .dimensions(buttonLeft, firstY + 78, buttonWidth, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Cerrar"), button -> close())
-                .dimensions(buttonLeft, firstY + 108, buttonWidth, 20).build());
+        for (int i = 0; i < SECTIONS.length; i++) {
+            ButtonWidget button = ButtonWidget.builder(Text.literal(SECTIONS[i]), b -> {})
+                    .dimensions(left + panelWidth - 140 + (i % 2) * 68,
+                            top + 24 + (i / 2) * 20, 66, 18)
+                    .build();
+            if (i > 0) {
+                button.active = false;
+                button.setTooltip(Tooltip.of(Text.literal("Todavía no implementado")));
+            }
+            addDrawableChild(button);
+        }
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("Mochila"),
+                        b -> {
+                            if (client != null && client.player != null) {
+                                client.setScreen(new InventoryScreen(client.player));
+                            }
+                        })
+                .dimensions(left + 8, top + panelHeight - 24, 90, 18)
+                .build());
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_E) {
-            close();
-            return true;
-        }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        super.renderBackground(context, mouseX, mouseY, delta);
+        context.fillGradient(left, top, left + panelWidth, top + panelHeight, 0xF01B1438, 0xF0090914);
+        context.drawBorder(left, top, panelWidth, panelHeight, GOLD);
+        context.drawBorder(left + 8, top + 24, 90, panelHeight - 52, GOLD);
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
-
-        int panelWidth = Math.min(420, this.width - 32);
-        int panelHeight = Math.min(300, this.height - 32);
-        int left = (this.width - panelWidth) / 2;
-        int top = (this.height - panelHeight) / 2;
-
-        context.fill(left, top, left + panelWidth, top + panelHeight, 0xF0181722);
-        context.fill(left, top, left + panelWidth, top + 2, 0xFFE5C879);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("༺ A E T H E R I U M ༻"),
-                this.width / 2, top + 14, 0xFFFFE7A3);
-        context.drawCenteredTextWithShadow(textRenderer,
-                Text.literal("Inventario del aventurero — interfaz inicial"),
-                this.width / 2, top + 32, 0xFFE7E1D2);
-
         super.render(context, mouseX, mouseY, delta);
+        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, top + 8, GOLD);
+        if (client == null || client.player == null) return;
+
+        // Modelo 3D con la skin y el equipo del jugador.
+        InventoryScreen.drawEntity(context, left + 9, top + 25, left + 97, top + panelHeight - 29,
+                55, 0.0625F, mouseX, mouseY, client.player);
+
+        String[] lines = {
+                client.player.getName().getString(),
+                "Nivel MC: " + client.player.experienceLevel,
+                "XP: " + Math.round(client.player.experienceProgress * 100) + "%",
+                "Vida: " + Math.round(client.player.getHealth()),
+                "Raza: —", "Clase: —", "Rango: —", "Dinero: —",
+                "Clan: —", "Divinidad: —", "Facción: —"
+        };
+        for (int i = 0; i < lines.length; i++) {
+            context.drawTextWithShadow(textRenderer, lines[i], left + 106, top + 28 + i * 14, 0xFFFFFFFF);
+        }
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (client != null && client.options.inventoryKey.matchesKey(keyCode, scanCode)) {
+            close();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
