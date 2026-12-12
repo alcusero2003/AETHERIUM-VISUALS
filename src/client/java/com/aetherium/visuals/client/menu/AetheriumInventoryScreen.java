@@ -27,8 +27,9 @@ public final class AetheriumInventoryScreen extends Screen {
         top = (height - panelHeight) / 2;
 
         for (int i = 0; i < SECTIONS.length; i++) {
+            final int sectionIndex = i;
             ButtonWidget button = ButtonWidget.builder(Text.literal(SECTIONS[i]), b -> {
-                if (i == 3 && client != null && client.player != null) {
+                if (sectionIndex == 3 && client != null && client.player != null) {
                     client.setScreen(new AetheriumSkillsScreen());
                 }
             })
