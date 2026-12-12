@@ -8,6 +8,7 @@ Client-side visual engine for AETHERIUM on Minecraft Java 1.21.4 / Fabric / Java
 - Animated rainbow-tinted Celestial water (V key).
 - Animated ember-tinted Draconic lava (B key).
 - Particles, auras, visual HUD and menu integration.
+- Lightweight decorative-block ambience: runic glints, jade motes, sky-lantern sparks, obsidian ash and draconic embers. Effects are sampled locally and only run in AETHERIUM worlds.
 
 **Server authority:** Paper plugins own gameplay, damage, healing, permissions, world generation and economy. This mod changes client presentation only.
 
