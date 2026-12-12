@@ -18,7 +18,7 @@ public final class CelestialWaterControls {
                 "key.aetherium_visuals.toggle_celestial_water",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_V,
-                KeyBinding.Category.MISC
+                KeyBinding.MISC_CATEGORY
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
