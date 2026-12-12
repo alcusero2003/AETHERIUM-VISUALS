@@ -1,5 +1,8 @@
 {
   "key.aetherium_visuals.toggle_celestial_water": "Toggle Celestial rainbow water",
   "message.aetherium_visuals.water_enabled": "§dRainbow water: enabled",
-  "message.aetherium_visuals.water_disabled": "§7Rainbow water: disabled"
+  "message.aetherium_visuals.water_disabled": "§7Rainbow water: disabled",
+  "key.aetherium_visuals.toggle_draconic_lava": "Toggle Draconic lava",
+  "message.aetherium_visuals.lava_enabled": "§6Draconic lava: enabled",
+  "message.aetherium_visuals.lava_disabled": "§7Draconic lava: disabled"
 }
