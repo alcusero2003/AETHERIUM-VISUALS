@@ -18,7 +18,6 @@ public final class AetheriumInventoryScreen extends Screen {
     @Override
     protected void init() {
         int panelWidth = Math.min(420, this.width - 32);
-        int panelLeft = (this.width - panelWidth) / 2;
         int buttonWidth = Math.min(180, panelWidth - 32);
         int buttonLeft = (this.width - buttonWidth) / 2;
 
