@@ -68,7 +68,7 @@ public final class AetheriumCharacterScreen extends Screen {
             if(index<options.size()) {
                 CharacterMenuState.Option selected=options.get(index);
                 context.drawTextWithShadow(textRenderer,"Actual: "+current,left+14,top+panelHeight-48,0xFFFFFFFF);
-                context.drawTextWithShadow(textRenderer,selected.description(),left+14,top+panelHeight-64,0xFFCCCCCC);
+                context.drawTextWithShadow(textRenderer,selected.detail(),left+14,top+panelHeight-64,0xFFCCCCCC);
             }
         }
     }
