@@ -5,7 +5,8 @@ Client-side visual engine for AETHERIUM on Minecraft Java 1.21.4 / Fabric / Java
 ## Responsibilities
 - 3D models, textures and visual presentation.
 - Celestial and Draconic world effects.
-- Rainbow-tinted Celestial water and enhanced Draconic lava.
+- Animated rainbow-tinted Celestial water (V key).
+- Animated ember-tinted Draconic lava (B key).
 - Particles, auras, visual HUD and menu integration.
 
 **Server authority:** Paper plugins own gameplay, damage, healing, permissions, world generation and economy. This mod changes client presentation only.
@@ -24,3 +25,9 @@ No mandatory shaders or GeckoLib dependency.
 ```
 
 The distributable mod is created in `build/libs/`.
+
+## Visual toggles
+- Press **V** to toggle the rainbow tint on vanilla water.
+- Press **B** to toggle the ember tint on vanilla lava.
+
+Both effects reuse vanilla fluid textures and do not require shaders. They currently apply globally while enabled; automatic world-specific activation will be connected to the Paper world plugin in a later integration step.
