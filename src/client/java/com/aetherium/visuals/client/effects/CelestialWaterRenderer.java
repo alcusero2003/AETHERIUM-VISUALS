@@ -7,13 +7,14 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockRenderView;
 
 import java.awt.Color;
+import com.aetherium.visuals.client.world.WorldVisualState;
 
 /**
  * Lightweight animated rainbow tint for vanilla water.
  * The renderer reuses Minecraft's own water sprites and changes only vertex tint.
  */
 public final class CelestialWaterRenderer {
-    private static volatile boolean enabled;
+    private static volatile boolean enabled = true;
 
     private CelestialWaterRenderer() {
     }
@@ -27,7 +28,7 @@ public final class CelestialWaterRenderer {
         ) {
             @Override
             public int getFluidColor(BlockRenderView view, BlockPos pos, FluidState state) {
-                if (!enabled || pos == null) {
+                if (!enabled || !WorldVisualState.isCelestial() || pos == null) {
                     return 0xFFFFFF;
                 }
 
