@@ -2,13 +2,15 @@ package com.aetherium.visuals.client.menu;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 /**
- * First functional shell for the AETHERIUM inventory.
- * The advanced illustrated sections will be layered into this screen without
- * replacing the vanilla inventory's underlying player data.
+ * Initial AETHERIUM menu shell.
+ * The player model and illustrated sections will be integrated from the supplied
+ * advanced screen implementation when its source is provided.
  */
 public final class AetheriumInventoryScreen extends Screen {
     public AetheriumInventoryScreen() {
@@ -20,15 +22,31 @@ public final class AetheriumInventoryScreen extends Screen {
         int panelWidth = Math.min(420, this.width - 32);
         int buttonWidth = Math.min(180, panelWidth - 32);
         int buttonLeft = (this.width - buttonWidth) / 2;
+        int firstY = this.height / 2 - 54;
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Personaje"), button -> {})
-                .dimensions(buttonLeft, this.height / 2 - 42, buttonWidth, 20).build());
+                .dimensions(buttonLeft, firstY, buttonWidth, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Razas"), button -> {})
-                .dimensions(buttonLeft, this.height / 2 - 18, buttonWidth, 20).build());
+                .dimensions(buttonLeft, firstY + 24, buttonWidth, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Clases"), button -> {})
-                .dimensions(buttonLeft, this.height / 2 + 6, buttonWidth, 20).build());
+                .dimensions(buttonLeft, firstY + 48, buttonWidth, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Mochila"), button -> {
+                    if (client != null && client.player != null) {
+                        client.setScreen(new InventoryScreen(client.player));
+                    }
+                })
+                .dimensions(buttonLeft, firstY + 78, buttonWidth, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Cerrar"), button -> close())
-                .dimensions(buttonLeft, this.height / 2 + 42, buttonWidth, 20).build());
+                .dimensions(buttonLeft, firstY + 108, buttonWidth, 20).build());
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_E) {
+            close();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
@@ -36,7 +54,7 @@ public final class AetheriumInventoryScreen extends Screen {
         renderBackground(context, mouseX, mouseY, delta);
 
         int panelWidth = Math.min(420, this.width - 32);
-        int panelHeight = Math.min(260, this.height - 32);
+        int panelHeight = Math.min(300, this.height - 32);
         int left = (this.width - panelWidth) / 2;
         int top = (this.height - panelHeight) / 2;
 
