@@ -27,11 +27,15 @@ public final class AetheriumInventoryScreen extends Screen {
         top = (height - panelHeight) / 2;
 
         for (int i = 0; i < SECTIONS.length; i++) {
-            ButtonWidget button = ButtonWidget.builder(Text.literal(SECTIONS[i]), b -> {})
+            ButtonWidget button = ButtonWidget.builder(Text.literal(SECTIONS[i]), b -> {
+                if (i == 3 && client != null && client.player != null) {
+                    client.setScreen(new AetheriumSkillsScreen());
+                }
+            })
                     .dimensions(left + panelWidth - 140 + (i % 2) * 68,
                             top + 24 + (i / 2) * 20, 66, 18)
                     .build();
-            if (i > 0) {
+            if (i > 0 && i != 3) {
                 button.active = false;
                 button.setTooltip(Tooltip.of(Text.literal("Todavía no implementado")));
             }
