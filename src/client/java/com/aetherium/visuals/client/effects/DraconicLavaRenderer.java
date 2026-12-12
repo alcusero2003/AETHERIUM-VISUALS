@@ -7,13 +7,14 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockRenderView;
 
 import java.awt.Color;
+import com.aetherium.visuals.client.world.WorldVisualState;
 
 /**
  * Animated ember tint for vanilla lava, reusing Minecraft's own lava sprites.
  * This is presentation-only; the Paper server remains authoritative.
  */
 public final class DraconicLavaRenderer {
-    private static volatile boolean enabled;
+    private static volatile boolean enabled = true;
 
     private DraconicLavaRenderer() {
     }
@@ -27,7 +28,7 @@ public final class DraconicLavaRenderer {
         ) {
             @Override
             public int getFluidColor(BlockRenderView view, BlockPos pos, net.minecraft.fluid.FluidState state) {
-                if (!enabled || pos == null) {
+                if (!enabled || !WorldVisualState.isDraconic() || pos == null) {
                     return 0xFFFFFF;
                 }
 
