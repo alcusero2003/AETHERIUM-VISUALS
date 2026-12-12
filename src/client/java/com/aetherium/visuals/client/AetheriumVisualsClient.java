@@ -2,6 +2,8 @@ package com.aetherium.visuals.client;
 
 import com.aetherium.visuals.client.effects.CelestialWaterControls;
 import com.aetherium.visuals.client.effects.CelestialWaterRenderer;
+import com.aetherium.visuals.client.effects.DraconicLavaControls;
+import com.aetherium.visuals.client.effects.DraconicLavaRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +17,8 @@ public final class AetheriumVisualsClient implements ClientModInitializer {
     public void onInitializeClient() {
         CelestialWaterRenderer.register();
         CelestialWaterControls.register();
-        LOGGER.info("AETHERIUM VISUALS 0.1.0 initialized for Minecraft 1.21.4");
+        DraconicLavaRenderer.register();
+        DraconicLavaControls.register();
+        LOGGER.info("AETHERIUM VISUALS 0.2.0 initialized for Minecraft 1.21.4");
     }
 }
