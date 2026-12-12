@@ -1,5 +1,8 @@
 {
   "key.aetherium_visuals.toggle_celestial_water": "Alternar agua arcoíris celestial",
   "message.aetherium_visuals.water_enabled": "§dAgua arcoíris: activada",
-  "message.aetherium_visuals.water_disabled": "§7Agua arcoíris: desactivada"
+  "message.aetherium_visuals.water_disabled": "§7Agua arcoíris: desactivada",
+  "key.aetherium_visuals.toggle_draconic_lava": "Alternar lava dracónica",
+  "message.aetherium_visuals.lava_enabled": "§6Lava dracónica: activada",
+  "message.aetherium_visuals.lava_disabled": "§7Lava dracónica: desactivada"
 }
