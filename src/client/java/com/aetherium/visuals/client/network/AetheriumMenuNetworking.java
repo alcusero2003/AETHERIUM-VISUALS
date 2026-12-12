@@ -18,7 +18,7 @@ public final class AetheriumMenuNetworking {
                 context.client().execute(() ->
                         context.client().setScreen(new AetheriumInventoryScreen())));
 
-        // Run before vanilla's input processing so E is consumed by AETHERIUM first.
+        // Run before vanilla input processing so E opens AETHERIUM instead of the vanilla inventory.
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             if (client.player == null || client.currentScreen != null) {
                 return;
@@ -28,7 +28,7 @@ public final class AetheriumMenuNetworking {
                 return;
             }
 
-            // Preserve the normal interaction while riding an entity with its own inventory.
+            // Preserve the normal interaction while riding an entity that exposes an inventory.
             if (client.player.hasVehicle() && client.player.getVehicle() instanceof Inventory) {
                 return;
             }
