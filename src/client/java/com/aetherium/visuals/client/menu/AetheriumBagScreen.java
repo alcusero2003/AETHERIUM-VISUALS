@@ -33,7 +33,7 @@ public final class AetheriumBagScreen extends Screen {
             }
         });
         addDrawableChild(ButtonWidget.builder(
-                        Text.literal(AetheriumTheme.current().label), b -> {
+                        Text.literal("Tema"), b -> {
                             AetheriumTheme.next();
                             b.setMessage(Text.literal(AetheriumTheme.current().label));
                         })
