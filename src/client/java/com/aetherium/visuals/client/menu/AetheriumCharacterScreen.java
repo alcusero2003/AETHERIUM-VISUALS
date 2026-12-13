@@ -22,7 +22,7 @@ public final class AetheriumCharacterScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("Perfil"), b -> open(Tab.PROFILE)).dimensions(left+10,top+10,70,20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Razas"), b -> open(Tab.RACES)).dimensions(left+86,top+10,70,20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Clases"), b -> open(Tab.CLASSES)).dimensions(left+162,top+10,70,20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Volver"), b -> { if(client!=null) client.setScreen(new AetheriumInventoryScreen()); }).dimensions(left+panelWidth-82,top+10,72,20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Volver"), b -> { if(client!=null) AetheriumMenu.back(client); }).dimensions(left+panelWidth-82,top+10,72,20).build());
         if (tab != Tab.PROFILE) {
             List<CharacterMenuState.Option> options = tab == Tab.RACES ? CharacterMenuState.races : CharacterMenuState.classes;
             int start = page * 7;
