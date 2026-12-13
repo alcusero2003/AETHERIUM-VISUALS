@@ -178,6 +178,13 @@ public final class AetheriumInventoryScreen extends InventoryScreen {
     private void open(String section) {
         if (client == null || client.player == null) return;
         client.player.closeHandledScreen();
+        switch (section) {
+            case "Razas" -> { client.setScreen(new AetheriumCharacterScreen(AetheriumCharacterScreen.Tab.RACES)); return; }
+            case "Clases" -> { client.setScreen(new AetheriumCharacterScreen(AetheriumCharacterScreen.Tab.CLASSES)); return; }
+            case "Perfil" -> { client.setScreen(new AetheriumCharacterScreen(AetheriumCharacterScreen.Tab.PROFILE)); return; }
+            case "Habilidades" -> { client.setScreen(new AetheriumSkillsScreen()); return; }
+            default -> { }
+        }
         var back = new AetheriumInventoryScreen();
         client.setScreen(AetheriumCatalogScreen.has(section)
                 ? new AetheriumCatalogScreen(back, section) : new AetheriumSectionScreen(back, section));
