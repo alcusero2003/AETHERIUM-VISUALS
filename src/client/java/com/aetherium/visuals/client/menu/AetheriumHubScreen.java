@@ -51,6 +51,7 @@ public final class AetheriumHubScreen extends Screen {
     }
 
     private void open(String section) {
+        if (AetheriumMenu.openServerScreen(client, section, this)) return;
         if (section.equals("Inventario")) {
             client.setScreen(client.player.isCreative()
                     ? new InventoryScreen(client.player) : new AetheriumInventoryScreen());
