@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.Screen;
 
 /** Single entry point for both the inventory key and /aetherium. */
 public final class AetheriumMenu {
@@ -27,5 +28,25 @@ public final class AetheriumMenu {
 
     public static void open(MinecraftClient client) {
         if (client.player != null) client.setScreen(new AetheriumHubScreen());
+    }
+
+    private static Screen origin;
+
+    public static boolean openServerScreen(MinecraftClient client, String section, Screen from) {
+        Screen next = switch (section) {
+            case "Razas" -> new AetheriumCharacterScreen(AetheriumCharacterScreen.Tab.RACES);
+            case "Clases" -> new AetheriumCharacterScreen(AetheriumCharacterScreen.Tab.CLASSES);
+            case "Perfil" -> new AetheriumCharacterScreen(AetheriumCharacterScreen.Tab.PROFILE);
+            case "Habilidades" -> new AetheriumSkillsScreen();
+            default -> null;
+        };
+        if (next == null) return false;
+        origin = from;
+        client.setScreen(next);
+        return true;
+    }
+
+    public static void back(MinecraftClient client) {
+        client.setScreen(origin != null ? origin : new AetheriumInventoryScreen());
     }
 }
