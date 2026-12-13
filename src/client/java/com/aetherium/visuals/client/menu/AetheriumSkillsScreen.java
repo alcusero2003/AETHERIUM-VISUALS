@@ -29,7 +29,7 @@ public final class AetheriumSkillsScreen extends Screen {
                     .dimensions(x, y, 86, 34).build());
         }
         addDrawableChild(ButtonWidget.builder(Text.literal("Volver"), b ->
-                client.setScreen(new AetheriumInventoryScreen()))
+                AetheriumMenu.back(client))
                 .dimensions(left + 12, top + 190, 86, 20).build());
     }
 
@@ -58,7 +58,7 @@ public final class AetheriumSkillsScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 256) {
-            client.setScreen(new AetheriumInventoryScreen());
+            AetheriumMenu.back(client);
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
