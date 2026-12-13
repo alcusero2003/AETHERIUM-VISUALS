@@ -6,10 +6,7 @@ import com.aetherium.visuals.client.effects.DraconicLavaControls;
 import com.aetherium.visuals.client.effects.DraconicLavaRenderer;
 import com.aetherium.visuals.client.effects.WorldAmbientParticles;
 import com.aetherium.visuals.client.effects.DecorativeBlockParticles;
-import com.aetherium.visuals.client.input.SkillHotkeyController;
-import com.aetherium.visuals.client.network.AetheriumMenuNetworking;
-import com.aetherium.visuals.client.network.SkillMenuNetworking;
-import com.aetherium.visuals.client.network.CharacterMenuNetworking;
+import com.aetherium.visuals.client.menu.AetheriumMenu;
 import com.aetherium.visuals.client.network.WorldThemeNetworking;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
@@ -27,12 +24,9 @@ public final class AetheriumVisualsClient implements ClientModInitializer {
         DraconicLavaRenderer.register();
         DraconicLavaControls.register();
         WorldThemeNetworking.register();
-        AetheriumMenuNetworking.register();
-        SkillMenuNetworking.register();
-        CharacterMenuNetworking.register();
-        SkillHotkeyController.register();
         WorldAmbientParticles.register();
         DecorativeBlockParticles.register();
-        LOGGER.info("AETHERIUM VISUALS 0.8.0 initialized for Minecraft 1.21.4");
+        AetheriumMenu.register();
+        LOGGER.info("AETHERIUM VISUALS 0.11.0 initialized for Minecraft 1.21.4");
     }
 }
