@@ -1,6 +1,6 @@
 # AETHERIUM-VISUALS
 
-**Versión actual:** 0.6.3
+**Versión actual:** 0.7.0
 
 Client-side visual engine for AETHERIUM on Minecraft Java 1.21.4 / Fabric / Java 21.
 
@@ -10,7 +10,10 @@ Client-side visual engine for AETHERIUM on Minecraft Java 1.21.4 / Fabric / Java
 - Animated rainbow-tinted Celestial water (V key).
 - Animated ember-tinted Draconic lava (B key).
 - Particles, auras, visual HUD and menu integration.
-- Menú AETHERIUM con vista 3D del jugador, acceso a Mochila y cierre con la tecla E.
+- Inventario AETHERIUM con ranuras reorganizadas, vista 3D del jugador, fabricación, equipo, acceso a Mochila y cierre sincronizado con E.
+- Catálogos visuales de Comercio, Razas, Clases, Misiones, Facciones, Rangos, Bestiario y Monturas.
+- 20 temas guardados localmente; cada pantalla utiliza el tema activo y admite fondos PNG opcionales en `assets/aetherium_visuals/textures/gui/themes/`.
+- Paneles informativos para Forja, Mundo, Clanes y Ajustes; las secciones sin conexión al servidor se identifican como pendientes.
 - Pantallas Personaje, Razas y Clases conectadas por plugin messages al Paper AETHERIUM-CHARACTERS: perfil real, nivel de clase, bonificaciones y selección validada por permisos.
 - Catálogos de razas y clases paginados para no cargar cientos de botones a la vez.
 - Ajuste de compatibilidad con el método `Screen.clearAndInit()` de Minecraft.
