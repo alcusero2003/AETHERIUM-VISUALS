@@ -33,6 +33,6 @@ public final class AetheriumVisualsClient implements ClientModInitializer {
         SkillHotkeyController.register();
         WorldAmbientParticles.register();
         DecorativeBlockParticles.register();
-        LOGGER.info("AETHERIUM VISUALS 0.6.2 initialized for Minecraft 1.21.4");
+        LOGGER.info("AETHERIUM VISUALS 0.8.0 initialized for Minecraft 1.21.4");
     }
 }
