@@ -1,6 +1,6 @@
 # AETHERIUM-VISUALS
 
-**Versión actual:** 0.7.0
+**Versión actual:** 0.8.0
 
 Client-side visual engine for AETHERIUM on Minecraft Java 1.21.4 / Fabric / Java 21.
 
