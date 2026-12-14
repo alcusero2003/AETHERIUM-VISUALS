@@ -87,9 +87,9 @@ public final class AetheriumCharacterScreen extends Screen {
     }
 
     private String profileStatus() {
-        if (CharacterMenuState.profileReceived) return "Datos recibidos de AETHERIUM-CHARACTERS.";
-        if (!profileRequestAvailable) return "Canal no disponible: comprueba que AETHERIUM-CHARACTERS esté activo.";
-        if (profileWaitTicks > 100) return "Sin respuesta del plugin: revisa su instalación y los logs del servidor.";
+        if (CharacterMenuState.profileReceived) return "Datos recibidos del plugin.";
+        if (!profileRequestAvailable) return "Plugin no detectado: comprueba que esté activo.";
+        if (profileWaitTicks > 100) return "Sin respuesta: revisa el plugin y sus logs.";
         return "Esperando los datos del servidor...";
     }
 
