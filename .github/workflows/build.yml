@@ -26,31 +26,6 @@ jobs:
         with:
           gradle-version: '8.12.1'
 
-      - name: Restore full 0.19.0 project from uploaded ZIP
-        shell: bash
-        run: |
-          set -euo pipefail
-          archive="aetherium-visuals-0.19.0.zip"
-          tmpdir="$(mktemp -d)"
-          unzip -q "$archive" -d "$tmpdir"
-          test -f "$tmpdir/gradle/wrapper/gradle-wrapper.properties"
-          test -f "$tmpdir/src/client/java/com/aetherium/visuals/client/menu/AetheriumInventoryScreen.java"
-          test -d "$tmpdir/src/client/resources/assets/aetherium/textures/gui/characters"
-          grep -Fx 'mod_version=0.19.0' "$tmpdir/gradle.properties"
-          cp -a "$tmpdir"/. .
-          chmod +x gradlew
-          rm -rf "$tmpdir"
-
-          if [ "${GITHUB_EVENT_NAME}" != "pull_request" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            if ! git diff --cached --quiet; then
-              git commit -m "Import full AETHERIUM VISUALS 0.19.0 source archive"
-              git push origin HEAD:main
-            fi
-          fi
-
       - name: Generate Gradle Wrapper
         run: gradle wrapper --gradle-version=8.12.1 --distribution-type=bin
 
