@@ -33,6 +33,6 @@ public final class AetheriumVisualsClient implements ClientModInitializer {
         SkillHotkeyController.register();
         CharacterMenuNetworking.register();
         AetheriumMenu.register();
-        LOGGER.info("AETHERIUM VISUALS 0.11.0 initialized for Minecraft 1.21.4");
+        LOGGER.info("AETHERIUM VISUALS 0.14.0 initialized for Minecraft 1.21.4");
     }
 }
