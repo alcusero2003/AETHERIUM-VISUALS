@@ -9,7 +9,6 @@ permissions:
 
 jobs:
   integrate-and-build:
-    if: "!contains(github.event.head_commit.message, '[integrated-021]')"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout integration branch
@@ -53,7 +52,7 @@ jobs:
               entry.write_text(entry.read_text(encoding="utf-8").replace("AETHERIUM VISUALS 0.19.0", "AETHERIUM VISUALS 0.21.0"), encoding="utf-8")
           PY
           echo "Merged Java files: $(find src/client/java -name '*.java' | wc -l)"
-          echo "Merged image files: $(find src/client/resources -type f | grep -Eic '\\.(png|jpg|jpeg|webp)$' || true)"
+          echo "Merged image files: $(find src/client/resources -type f | grep -Eic '\.(png|jpg|jpeg|webp)$' || true)"
           test -f src/client/java/com/aetherium/visuals/client/menu/AetheriumPortraits.java
           grep -q '^mod_version=0.21.0$' gradle.properties
       - name: Commit integrated 0.21.0 source to integration branch
@@ -63,8 +62,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/client/java src/client/resources gradle.properties README.md
-          git commit -m "Integrate AETHERIUM-VISUALS 0.21.0 source [integrated-021]"
-          git push origin HEAD:integration/0.21.0-audit
+          if ! git diff --cached --quiet; then
+            git commit -m "Integrate AETHERIUM-VISUALS 0.21.0 source [integrated-021]"
+            git push origin HEAD:integration/0.21.0-audit
+          fi
       - name: Build mod
         run: gradle clean build --no-daemon
       - name: Verify 0.21.0 JAR and merged assets
@@ -86,7 +87,7 @@ jobs:
           assert meta["depends"]["java"] == ">=21", meta
           print("Verified:", meta["id"], meta["version"], meta["depends"]["minecraft"], meta["depends"]["java"])
           PY
-          jar tf "$jar_file" | grep -Eic '\\.(png|jpg|jpeg|webp)$' | xargs -I{} echo "Packaged image resources: {}"
+          jar tf "$jar_file" | grep -Eic '\.(png|jpg|jpeg|webp)$' | xargs -I{} echo "Packaged image resources: {}"
       - name: Package complete source ZIP
         run: |
           set -euo pipefail
