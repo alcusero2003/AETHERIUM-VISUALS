@@ -15,7 +15,8 @@ public final class AetheriumCharacterScreen extends Screen {
     private static final int GOLD = 0xFFE8C77A, PER_PAGE = 6;
     private final Tab tab;
     private int page, left, top, panelWidth, panelHeight;
-    private boolean requested;
+    private boolean requested, profileRequestAvailable = true;
+    private int profileWaitTicks;
     private String query = "", selectedId = "";
     private ButtonWidget choose;
 
@@ -33,7 +34,8 @@ public final class AetheriumCharacterScreen extends Screen {
         choose = null;
         if (!requested) {
             requested = true;
-            CharacterMenuNetworking.requestProfile();
+            profileRequestAvailable = CharacterMenuNetworking.requestProfile();
+            profileWaitTicks = 0;
         }
         button("Perfil", left + 10, top + 10, 70, () -> open(Tab.PROFILE));
         button("Razas", left + 86, top + 10, 70, () -> open(Tab.RACES));
@@ -60,7 +62,8 @@ public final class AetheriumCharacterScreen extends Screen {
         choose = button("Elegir", left + panelWidth - 92, top + panelHeight - 26, 80, () -> {
             if (selected() == null) return;
             CharacterMenuNetworking.select(tab == Tab.RACES ? "race" : "class", selectedId);
-            CharacterMenuNetworking.requestProfile();
+            profileRequestAvailable = CharacterMenuNetworking.requestProfile();
+            profileWaitTicks = 0;
         });
     }
 
@@ -75,6 +78,19 @@ public final class AetheriumCharacterScreen extends Screen {
 
     public void refreshFromServer() {
         clearAndInit();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!CharacterMenuState.profileReceived && profileRequestAvailable) profileWaitTicks++;
+    }
+
+    private String profileStatus() {
+        if (CharacterMenuState.profileReceived) return "Datos recibidos de AETHERIUM-CHARACTERS.";
+        if (!profileRequestAvailable) return "Canal no disponible: comprueba que AETHERIUM-CHARACTERS esté activo.";
+        if (profileWaitTicks > 100) return "Sin respuesta del plugin: revisa su instalación y los logs del servidor.";
+        return "Esperando los datos del servidor...";
     }
 
     private List<CharacterMenuState.Option> filtered() {
@@ -104,7 +120,9 @@ public final class AetheriumCharacterScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
         context.drawTextWithShadow(textRenderer, "✦ Personaje", left + 244, top + 15, GOLD);
         if (tab == Tab.PROFILE) {
-            String[] lines = {"Jugador: " + client.getSession().getUsername(),
+            String shownName = !CharacterMenuState.playerName.isBlank()
+                    ? CharacterMenuState.playerName : client.getSession().getUsername();
+            String[] lines = {"Jugador: " + shownName,
                     "Raza: " + CharacterMenuState.raceName,
                     "Bonificación: " + CharacterMenuState.raceBonus,
                     "Pasiva racial: " + CharacterMenuState.racePassive,
@@ -117,6 +135,9 @@ public final class AetheriumCharacterScreen extends Screen {
             for (int i = 0; i < lines.length; i++) {
                 context.drawTextWithShadow(textRenderer, lines[i], left + 16, top + 42 + i * 18, 0xFFFFFFFF);
             }
+            int statusColor = CharacterMenuState.profileReceived ? 0xFF8CFF9C
+                    : (!profileRequestAvailable || profileWaitTicks > 100 ? 0xFFFF9C9C : 0xFFFFD27A);
+            context.drawTextWithShadow(textRenderer, profileStatus(), left + 16, top + panelHeight - 20, statusColor);
             return;
         }
         int total = filtered().size();
