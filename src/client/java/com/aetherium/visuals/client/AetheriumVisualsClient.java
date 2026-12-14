@@ -25,6 +25,6 @@ public final class AetheriumVisualsClient implements ClientModInitializer {
         WorldThemeNetworking.register();
         WorldAmbientParticles.register();
         DecorativeBlockParticles.register();
-        LOGGER.info("AETHERIUM VISUALS 0.5.0 initialized for Minecraft 1.21.4");
+        LOGGER.info("AETHERIUM VISUALS 0.19.0 initialized for Minecraft 1.21.4");
     }
 }
