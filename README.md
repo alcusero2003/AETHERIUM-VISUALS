@@ -1,8 +1,8 @@
-# AETHERIUM-VISUALS 0.19.0
+# AETHERIUM-VISUALS 0.21.0
 
 Client-side visual engine for AETHERIUM on Minecraft Java 1.21.4, Fabric and Java 21.
 
-## Included in 0.19.0
+## Included in 0.21.0
 
 ### AETHERIUM menu and interface
 - Custom AETHERIUM hub and illustrated section screens.
