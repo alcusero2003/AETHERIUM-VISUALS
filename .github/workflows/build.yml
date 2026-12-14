@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -25,11 +25,84 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.12.1'
+
+      - name: Generate Gradle Wrapper
+        run: gradle wrapper --gradle-version=8.12.1 --distribution-type=bin
+
+      - name: Save Gradle Wrapper in the repository
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gradlew gradlew.bat gradle/wrapper
+          if ! git diff --cached --quiet; then
+            git commit -m "Add Gradle 8.12.1 wrapper"
+            git push origin HEAD:main
+          fi
+
       - name: Build mod
-        run: gradle build --no-daemon
+        run: ./gradlew clean build --no-daemon
+
+      - name: Verify JAR metadata and original 0.19.0 screens
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar_file="build/libs/aetherium-visuals-0.19.0.jar"
+          test -f "$jar_file"
+          unzip -p "$jar_file" fabric.mod.json > /tmp/fabric.mod.json
+          python - <<'PY'
+          import json
+          with open("/tmp/fabric.mod.json", encoding="utf-8") as f:
+              meta = json.load(f)
+          assert meta["version"] == "0.19.0", meta
+          assert meta["depends"]["minecraft"] == "1.21.4", meta
+          print("Verified metadata:", meta["id"], meta["version"], meta["depends"]["minecraft"])
+          PY
+          for entry in \
+            com/aetherium/visuals/client/hud/AetheriumHud.class \
+            com/aetherium/visuals/client/hud/AetheriumNotifications.class \
+            com/aetherium/visuals/client/hud/HudEditorScreen.class \
+            com/aetherium/visuals/client/menu/AetheriumInventoryScreen.class \
+            com/aetherium/visuals/client/menu/AetheriumCharacterScreen.class \
+            com/aetherium/visuals/client/menu/AetheriumSkillsScreen.class \
+            com/aetherium/visuals/client/menu/AetheriumCompare.class \
+            com/aetherium/visuals/client/mixin/SlotPositionAccessor.class \
+            aetherium_visuals.mixins.json; do
+            jar tf "$jar_file" | grep -Fx "$entry" >/dev/null
+          done
+          echo "Original ZIP screens, HUD and mixin are present in the JAR."
+
+      - name: Create complete WinRAR-compatible project ZIP
+        run: |
+          set -euo pipefail
+          rm -f aetherium-visuals-0.19.0.zip
+          zip -qr aetherium-visuals-0.19.0.zip \
+            README.md LICENSE build.gradle settings.gradle gradle.properties \
+            gradlew gradlew.bat gradle/wrapper src .github/workflows/build.yml
+
+      - name: Save complete 0.19.0 ZIP in the repository
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add aetherium-visuals-0.19.0.zip
+          if ! git diff --cached --quiet; then
+            git commit -m "Package complete AETHERIUM VISUALS 0.19.0 project"
+            git push origin HEAD:main
+          fi
+
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: AETHERIUM-VISUALS-${{ github.sha }}
-          path: build/libs/*.jar
+          name: AETHERIUM-VISUALS-0.19.0-JAR
+          path: build/libs/aetherium-visuals-0.19.0.jar
+          if-no-files-found: error
+
+      - name: Upload complete project ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: AETHERIUM-VISUALS-0.19.0-SOURCE
+          path: aetherium-visuals-0.19.0.zip
           if-no-files-found: error
