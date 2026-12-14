@@ -18,6 +18,11 @@ public final class CharacterMenuNetworking {
         ClientPlayNetworking.registerGlobalReceiver(CharacterClassesPayload.ID, (p,c) -> c.client().execute(() -> { CharacterMenuState.updateCatalog(p.json(), false); refresh(c.client()); }));
     }
     private static void refresh(net.minecraft.client.MinecraftClient client) { if (client.currentScreen instanceof AetheriumCharacterScreen s) s.refreshFromServer(); }
-    public static void requestProfile() { if (ClientPlayNetworking.canSend(CharacterRequestPayload.ID)) ClientPlayNetworking.send(new CharacterRequestPayload("profile")); }
+    public static boolean requestProfile() {
+        CharacterMenuState.profileReceived = false;
+        if (!ClientPlayNetworking.canSend(CharacterRequestPayload.ID)) return false;
+        ClientPlayNetworking.send(new CharacterRequestPayload("profile"));
+        return true;
+    }
     public static void select(String kind,String id) { if (ClientPlayNetworking.canSend(CharacterSelectPayload.ID)) ClientPlayNetworking.send(new CharacterSelectPayload(kind+":"+id)); }
 }

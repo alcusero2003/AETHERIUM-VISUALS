@@ -12,6 +12,7 @@ public final class CharacterMenuState {
     public static String classId = "", className = "Sin elegir", classCategory = "—", classDescription = "", classActive = "—", classPassive = "—";
     public static int classLevel = 1, classXp = 0;
     public static boolean canSelect = false;
+    public static boolean profileReceived = false;
     public static final List<Option> races = new ArrayList<>(), classes = new ArrayList<>();
     private CharacterMenuState() {}
 
@@ -24,6 +25,7 @@ public final class CharacterMenuState {
         classLevel = o.has("classLevel") ? o.get("classLevel").getAsInt() : 1;
         classXp = o.has("classXp") ? o.get("classXp").getAsInt() : 0;
         canSelect = o.has("canSelect") && o.get("canSelect").getAsBoolean();
+        profileReceived = true;
     }
     public static void updateCatalog(String json, boolean raceCatalog) {
         List<Option> target = raceCatalog ? races : classes;
