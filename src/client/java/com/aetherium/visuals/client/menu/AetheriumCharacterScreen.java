@@ -27,7 +27,7 @@ public final class AetheriumCharacterScreen extends Screen {
     @Override
     protected void init() {
         panelWidth = Math.min(430, width - 12);
-        panelHeight = Math.min(270, height - 12);
+        panelHeight = Math.min(300, height - 12);
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
         choose = null;
@@ -126,15 +126,29 @@ public final class AetheriumCharacterScreen extends Screen {
         int bottom = top + panelHeight - 30;
         context.fill(left + 10, top + 170, left + panelWidth - 10, bottom, 0xD0100C20);
         CharacterMenuState.Option option = selected();
+        int textX = left + 16;
+        if (option != null) {
+            boolean race = tab == Tab.RACES;
+            int size = Math.min(128, bottom - top - 176);
+            int px = left + 14, py = top + 173;
+                        if (!AetheriumPortraits.draw(context, "portraits", race, option.id(), px, py, size)) {
+                // Clearly marked fallback: the emblem and a note.
+                AetheriumPortraits.draw(context, "icons", race, option.id(), px + size / 4, py + 4, size / 2);
+                context.drawCenteredTextWithShadow(textRenderer, "Sin retrato", px + size / 2, py + size - 12, 0xFFFF9C9C);
+            }
+            AetheriumPortraits.decor(context, "marco_retrato", px - 4, py - 4, size + 8, size + 8);
+            textX = px + size + 10;
+        }
         context.enableScissor(left + 10, top + 170, left + panelWidth - 10, bottom);
         if (option == null) {
             String hint = total == 0 ? "No hay resultados del servidor." : "Elige una tarjeta para ver su ficha.";
-            context.drawTextWithShadow(textRenderer, hint, left + 16, top + 175, 0xFFC9C2D8);
+            context.drawTextWithShadow(textRenderer, hint, textX, top + 175, 0xFFC9C2D8);
         } else {
             String info = option.description() + " " + option.detail() + " Pasiva: " + option.passive();
-            context.drawTextWithShadow(textRenderer, option.name(), left + 16, top + 175, GOLD);
-            context.drawWrappedText(textRenderer, Text.literal(info), left + 16, top + 188,
-                    panelWidth - 32, 0xFFFFFFFF, true);
+            AetheriumPortraits.draw(context, "icons", tab == Tab.RACES, option.id(), textX, top + 173, 16);
+            context.drawTextWithShadow(textRenderer, option.name(), textX + 20, top + 177, GOLD);
+            context.drawWrappedText(textRenderer, Text.literal(info), textX, top + 194,
+                    left + panelWidth - 16 - textX, 0xFFFFFFFF, true);
         }
         context.disableScissor();
         if (!CharacterMenuState.canSelect) {
@@ -178,8 +192,9 @@ public final class AetheriumCharacterScreen extends Screen {
             c.fillGradient(getX(), getY(), getX() + width, getY() + height, marked ? 0xF0503C78 : 0xF0231C42, 0xF00C0A18);
             c.drawBorder(getX(), getY(), width, height, marked ? 0xFFFFFFFF : accent);
             c.enableScissor(getX() + 3, getY() + 2, getX() + width - 3, getY() + height - 2);
-            c.drawTextWithShadow(textRenderer, "✦ " + option.name(), getX() + 6, getY() + 8, accent);
-            c.drawTextWithShadow(textRenderer, mine ? "Actual" : option.description(), getX() + 6, getY() + 24,
+            AetheriumPortraits.draw(c, "icons", tab == Tab.RACES, option.id(), getX() + 4, getY() + 6, 28);
+            c.drawTextWithShadow(textRenderer, option.name(), getX() + 36, getY() + 8, accent);
+            c.drawTextWithShadow(textRenderer, mine ? "Actual" : option.description(), getX() + 36, getY() + 24,
                     mine ? 0xFF8CFF9C : 0xFFC9C2D8);
             c.disableScissor();
         }

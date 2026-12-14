@@ -10,6 +10,7 @@ import com.aetherium.visuals.client.hud.AetheriumHud;
 import com.aetherium.visuals.client.hud.AetheriumNotifications;
 import com.aetherium.visuals.client.menu.AetheriumArt;
 import com.aetherium.visuals.client.menu.AetheriumCompare;
+import com.aetherium.visuals.client.menu.AetheriumPortraits;
 import com.aetherium.visuals.client.menu.AetheriumMenu;
 import com.aetherium.visuals.client.input.SkillHotkeyController;
 import com.aetherium.visuals.client.network.SkillMenuNetworking;
@@ -41,6 +42,7 @@ public final class AetheriumVisualsClient implements ClientModInitializer {
         AetheriumHud.register();
         AetheriumNotifications.register();
         AetheriumCompare.register();
-        LOGGER.info("AETHERIUM VISUALS 0.19.0 initialized for Minecraft 1.21.4");
+        AetheriumPortraits.register();
+        LOGGER.info("AETHERIUM VISUALS 0.21.0 initialized for Minecraft 1.21.4");
     }
 }
