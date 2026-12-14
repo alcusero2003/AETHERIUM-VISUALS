@@ -26,7 +26,7 @@ public final class AetheriumSkillsScreen extends Screen {
             int y = top + 48 + ((slot - 1) / 3) * 43;
             addDrawableChild(ButtonWidget.builder(Text.literal("Ranura " + slot), b ->
                     client.setScreen(new AetheriumSkillPickerScreen(selected)))
-                    .dimensions(x, y, 86, 34).build());
+                    .dimensions(x, y, 86, 30).build());
         }
         addDrawableChild(ButtonWidget.builder(Text.literal("Volver"), b ->
                 AetheriumMenu.back(client))
@@ -51,7 +51,7 @@ public final class AetheriumSkillsScreen extends Screen {
             int x = left + 12 + ((slot - 1) % 3) * 94;
             int y = top + 48 + ((slot - 1) / 3) * 43;
             context.drawCenteredTextWithShadow(textRenderer,
-                    Text.literal(SkillMenuState.equippedName(slot)), x + 43, y + 37, 0xFFC9C2D8);
+                    Text.literal(SkillMenuState.equippedName(slot)), x + 43, y + 33, 0xFFC9C2D8);
         }
     }
 

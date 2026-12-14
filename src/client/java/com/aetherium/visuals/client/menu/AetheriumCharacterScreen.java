@@ -48,7 +48,7 @@ public final class AetheriumCharacterScreen extends Screen {
     }
     @Override public void render(DrawContext context,int mouseX,int mouseY,float delta) {
         super.render(context,mouseX,mouseY,delta);
-        context.drawCenteredTextWithShadow(textRenderer,title,width/2,top+16,GOLD);
+        context.drawTextWithShadow(textRenderer,"✦ Personaje",left+244,top+16,GOLD);
         if(tab==Tab.PROFILE) {
             int y=top+52;
             String[] lines={"Jugador: "+CharacterMenuState.playerName,"Raza: "+CharacterMenuState.raceName,

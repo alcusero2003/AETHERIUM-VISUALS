@@ -46,10 +46,7 @@ public final class AetheriumInventoryScreen extends InventoryScreen {
         nav.clear();
         for (int i = 0; i <= SECTIONS.length; i++) {
             String label = i < SECTIONS.length ? SECTIONS[i] : "Tema";
-            nav.add(addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> {
-                if (label.equals("Tema")) AetheriumTheme.next();
-                else open(label);
-            }).dimensions(0, 0, 63, 14).build()));
+            nav.add(addDrawableChild(new NavButton(label)));
         }
         String typed = search == null ? "" : search.getText();
         search = new TextFieldWidget(textRenderer, 0, 0, 146, 14, Text.literal("Buscar"));
@@ -67,18 +64,19 @@ public final class AetheriumInventoryScreen extends InventoryScreen {
         boolean equip = stack.contains(net.minecraft.component.DataComponentTypes.EQUIPPABLE);
         return switch (filter) {
             case 1 -> equip;
-            case 2 -> stack.isDamageable() && !equip;
+            case 2 -> stack.isDamageable() && !equip; // tools and weapons
             case 3 -> stack.contains(net.minecraft.component.DataComponentTypes.FOOD);
             case 4 -> stack.getItem() instanceof net.minecraft.item.BlockItem;
             default -> true;
         };
     }
 
+    // Follows the panel when the recipe book moves it.
     private void placeButtons() {
         if (search != null) search.setPosition(x + 200, y + 134);
         if (filterButton != null) filterButton.setPosition(x + 150, y + 134);
         for (int i = 0; i < nav.size(); i++) {
-            nav.get(i).setPosition(x + 307 + (i % 2) * 65, y + 24 + (i / 2) * 15);
+            nav.get(i).setPosition(x + 307 + (i % 2) * 65, y + 24 + (i / 2) * 13);
         }
     }
 
@@ -116,7 +114,7 @@ public final class AetheriumInventoryScreen extends InventoryScreen {
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fillGradient(0, 0, width, height, 0xF019172D, 0xF0080A14);
+        AetheriumArt.draw(context, "Perfil", width, height);
         drawBackground(context, delta, mouseX, mouseY);
     }
 
@@ -124,16 +122,20 @@ public final class AetheriumInventoryScreen extends InventoryScreen {
     protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
         placeButtons();
         AetheriumTheme theme = AetheriumTheme.current();
-        theme.draw(context, x, y, backgroundWidth, backgroundHeight);
+        // Translucent panel so the illustration shows through.
+        context.fill(x, y, x + backgroundWidth, y + backgroundHeight, 0xD00E0C1E);
+        context.drawBorder(x, y, backgroundWidth, backgroundHeight, theme.accent);
         context.drawBorder(x + 3, y + 3, backgroundWidth - 6, backgroundHeight - 6, theme.accent);
         context.drawBorder(x + 32, y + 28, 68, 120, theme.accent);
         context.fill(x + 148, y + 222, x + 346, y + 223, theme.accent);
         for (Slot slot : handler.slots) {
             var stack = slot.getStack();
+            // Rare items get their vanilla rarity colour.
             int border = stack.isEmpty() || stack.getRarity() == Rarity.COMMON
                     ? theme.accent : 0xFF000000 | stack.getRarity().getFormatting().getColorValue();
             well(context, slot.x, slot.y, border);
         }
+        // Ring and bag slots stay locked until the server can store them.
         well(context, 110, 52, PURPLE);
         well(context, 110, 74, PURPLE);
         context.drawTextWithShadow(textRenderer, "○", x + 115, y + 56, PURPLE);
@@ -177,7 +179,7 @@ public final class AetheriumInventoryScreen extends InventoryScreen {
 
     private void open(String section) {
         if (client == null || client.player == null) return;
-        client.player.closeHandledScreen();
+        client.player.closeHandledScreen(); // returns crafting items before leaving
         var back = new AetheriumInventoryScreen();
         if (AetheriumMenu.openServerScreen(client, section, back)) return;
         client.setScreen(AetheriumCatalogScreen.has(section)
@@ -189,6 +191,7 @@ public final class AetheriumInventoryScreen extends InventoryScreen {
         if (client != null && client.player != null) client.player.closeHandledScreen();
     }
 
+    // While typing, E and the number keys must not close or move anything.
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
         if (search != null && search.isFocused() && key != 256) {
@@ -201,5 +204,26 @@ public final class AetheriumInventoryScreen extends InventoryScreen {
     @Override
     public boolean shouldPause() {
         return false;
+    }
+
+    /** Themed section button, drawn by the mod instead of the vanilla texture. */
+    private final class NavButton extends ButtonWidget {
+        NavButton(String label) {
+            super(0, 0, 63, 12, Text.literal(label.equals("Tema") ? "Color" : label), b -> {
+                if (label.equals("Tema")) AetheriumTheme.next();
+                else open(label);
+            }, DEFAULT_NARRATION_SUPPLIER);
+        }
+
+        @Override
+        protected void renderWidget(DrawContext c, int mouseX, int mouseY, float delta) {
+            int accent = AetheriumTheme.current().accent;
+            boolean on = isSelected();
+            c.fill(getX(), getY(), getX() + width, getY() + height, on ? 0xF0584080 : 0xE01C1736);
+            c.fill(getX(), getY(), getX() + (on ? 4 : 2), getY() + height, accent);
+            c.drawBorder(getX(), getY(), width, height, on ? 0xFFFFFFFF : 0x80FFFFFF & accent);
+            c.drawCenteredTextWithShadow(textRenderer, getMessage(), getX() + width / 2 + 1,
+                    getY() + 2, 0xFFFFFFFF);
+        }
     }
 }
