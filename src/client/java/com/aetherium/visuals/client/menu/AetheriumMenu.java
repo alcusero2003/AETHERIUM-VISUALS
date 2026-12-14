@@ -33,11 +33,15 @@ public final class AetheriumMenu {
     private static Screen origin;
 
     public static boolean openServerScreen(MinecraftClient client, String section, Screen from) {
+        if (client == null || client.player == null || section == null) return false;
         Screen next = switch (section) {
             case "Razas" -> new AetheriumCharacterScreen(AetheriumCharacterScreen.Tab.RACES);
             case "Clases" -> new AetheriumCharacterScreen(AetheriumCharacterScreen.Tab.CLASSES);
             case "Perfil" -> new AetheriumCharacterScreen(AetheriumCharacterScreen.Tab.PROFILE);
             case "Habilidades" -> new AetheriumSkillsScreen();
+            case "Misiones", "Clanes", "Facciones", "Rangos", "Forja", "Bestiario",
+                    "Monturas", "Comercio", "Mundo", "Dioses", "Ajustes" ->
+                    new AetheriumSectionScreen(from, section);
             default -> null;
         };
         if (next == null) return false;
