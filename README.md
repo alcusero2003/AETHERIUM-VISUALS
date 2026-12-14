@@ -1,34 +1,36 @@
-# AETHERIUM-VISUALS
+# AETHERIUM-VISUALS 0.19.0
 
-Client-side visual engine for AETHERIUM on Minecraft Java 1.21.4 / Fabric / Java 21.
+Client-side visual effects for AETHERIUM on Minecraft Java 1.21.4, Fabric and Java 21.
 
-## Responsibilities
-- 3D models, textures and visual presentation.
-- Celestial and Draconic world effects.
-- Animated rainbow-tinted Celestial water (V key).
-- Animated ember-tinted Draconic lava (B key).
-- Particles, auras, visual HUD and menu integration.
-- Lightweight decorative-block ambience: runic glints, jade motes, sky-lantern sparks, obsidian ash and draconic embers. Effects are sampled locally and only run in AETHERIUM worlds.
+## Included in 0.19.0
+- Animated rainbow tint for vanilla water in the Celestial world.
+- Animated ember tint for vanilla lava in the Draconic world.
+- Toggle Celestial water with **V** and Draconic lava with **B**.
+- Sparse ambient particles in AETHERIUM Celestial and Draconic worlds.
+- Cosmetic particles around nearby note blocks configured as decorative carriers.
+- Client networking for the `aetherium:world_theme` world-theme payload.
+- English and Argentine Spanish language files.
 
-**Server authority:** Paper plugins own gameplay, damage, healing, permissions, world generation and economy. This mod changes client presentation only.
+The effects reuse vanilla fluid sprites and do not require shaders or GeckoLib. Visuals are client-side only. The Paper server remains authoritative for gameplay, damage, healing, permissions, world generation and economy.
 
 ## Requirements
-- Minecraft 1.21.4
-- Fabric Loader
+- Minecraft Java 1.21.4
+- Fabric Loader 0.16.10 or newer
+- Fabric API 0.119.2+1.21.4
 - Java 21
-- Fabric API
-
-No mandatory shaders or GeckoLib dependency.
 
 ## Build
+The GitHub Actions workflow installs Gradle 8.12.1 and runs:
+
 ```bash
-./gradlew build
+gradle build --no-daemon
 ```
 
-The distributable mod is created in `build/libs/`.
+The distributable mod JAR is generated in `build/libs/`. The repository currently builds through the GitHub Actions-installed Gradle distribution; a checked-in Gradle Wrapper is not included yet.
 
-## Visual toggles
-- Press **V** to toggle the rainbow tint on vanilla water.
-- Press **B** to toggle the ember tint on vanilla lava.
+## World theme integration
+The AETHERIUM-WORLDS Paper plugin sends the active theme over the `aetherium:world_theme` channel. Theme byte `1` enables Celestial visuals and theme byte `2` enables Draconic visuals; other values restore vanilla presentation. The client resets the theme when disconnecting.
 
-Both effects reuse vanilla fluid textures and do not require shaders. The AETHERIUM-WORLDS Paper plugin sends the active world theme through the `aetherium:world_theme` plugin-message channel: rainbow water activates only in `aetherium_celestial`, and ember lava only in `aetherium_draconic`. Outside those worlds, both renderers return the vanilla tint. The V and B keys remain available to disable or re-enable their respective effects.
+## Controls
+- **V**: enable/disable Celestial water tint.
+- **B**: enable/disable Draconic lava tint.
