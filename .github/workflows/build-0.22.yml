@@ -24,7 +24,7 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      - name: Download and extract 0.22.0 source archive
+      - name: Extract 0.22.0 sources and attach project build configuration
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 --retry-delay 2 \
@@ -32,30 +32,21 @@ jobs:
             --output aetherium-visuals-0.22.0.zip
           test -s aetherium-visuals-0.22.0.zip
           unzip -tq aetherium-visuals-0.22.0.zip
-          echo "Archive root entries:"
-          unzip -Z1 aetherium-visuals-0.22.0.zip | head -20
           mkdir project
           unzip -q aetherium-visuals-0.22.0.zip -d project
-          if [ ! -f project/build.gradle ]; then
-            BUILD_FILE="$(find project -mindepth 2 -name build.gradle -print -quit)"
-            test -n "$BUILD_FILE"
-            PROJECT_DIR="$(dirname "$BUILD_FILE")"
-            cp -a "$PROJECT_DIR"/. project/
-          fi
-          test -f project/build.gradle
-          test -f project/gradle.properties
           test -d project/src
-          echo "Project files extracted:"
+          cp build.gradle settings.gradle gradle.properties gradlew project/
+          cp -a gradle project/
+          echo "0.22.0 source files:"
           find project/src -type f | wc -l
+          test -f project/build.gradle
+          test -f project/gradle/wrapper/gradle-wrapper.jar
 
       - name: Set version and prepare Gradle
         working-directory: project
         run: |
           set -euo pipefail
           sed -i 's/^mod_version=.*/mod_version=0.22.0/' gradle.properties
-          if [ ! -f gradlew ]; then
-            gradle wrapper --gradle-version=8.12.1 --distribution-type=bin
-          fi
           chmod +x gradlew
           grep '^mod_version=0.22.0$' gradle.properties
 
