@@ -3,9 +3,6 @@ name: Build AETHERIUM-VISUALS 0.24.0
 on:
   push:
     branches: ["update/visual-0.24.0"]
-    paths:
-      - ".github/workflows/build-0.24.yml"
-      - "aetherium-visuals-0.24.0.zip"
   workflow_dispatch:
 
 permissions:
