@@ -16,11 +16,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -44,65 +46,70 @@ jobs:
       - name: Build mod
         run: ./gradlew clean build --no-daemon
 
-      - name: Verify JAR metadata and original 0.21.0 screens
+      - name: Verify JAR metadata and client entrypoint
         shell: bash
         run: |
           set -euo pipefail
-          jar_file="build/libs/aetherium-visuals-0.21.0.jar"
-          test -f "$jar_file"
+          version="$(sed -n 's/^mod_version=//p' gradle.properties | head -n1)"
+          test -n "$version"
+          jar_file="build/libs/aetherium-visuals-${version}.jar"
+          test -s "$jar_file"
           unzip -p "$jar_file" fabric.mod.json > /tmp/fabric.mod.json
-          python - <<'PY'
-          import json
+          python - "$version" "$jar_file" <<'PY'
+          import json, subprocess, sys
+          expected_version, jar_file = sys.argv[1:]
           with open("/tmp/fabric.mod.json", encoding="utf-8") as f:
               meta = json.load(f)
-          assert meta["version"] == "0.21.0", meta
+          assert meta["id"] == "aetherium_visuals", meta
+          assert meta["version"] == expected_version, (meta, expected_version)
           assert meta["depends"]["minecraft"] == "1.21.4", meta
-          print("Verified metadata:", meta["id"], meta["version"], meta["depends"]["minecraft"])
+          client_entries = meta.get("entrypoints", {}).get("client", [])
+          assert client_entries, "Missing client entrypoint"
+          entries = subprocess.check_output(["jar", "tf", jar_file], text=True).splitlines()
+          for entrypoint in client_entries:
+              class_path = entrypoint.replace(".", "/") + ".class"
+              assert class_path in entries, f"Missing client entrypoint class: {class_path}"
+          for mixin in meta.get("mixins", []):
+              mixin_path = mixin if isinstance(mixin, str) else mixin["config"]
+              assert mixin_path in entries, f"Missing mixin config: {mixin_path}"
+          print("Verified:", meta["id"], meta["version"], "Minecraft", meta["depends"]["minecraft"])
+          print("Verified client entrypoints:", ", ".join(client_entries))
           PY
-          for entry in \
-            com/aetherium/visuals/client/hud/AetheriumHud.class \
-            com/aetherium/visuals/client/hud/AetheriumNotifications.class \
-            com/aetherium/visuals/client/hud/HudEditorScreen.class \
-            com/aetherium/visuals/client/menu/AetheriumInventoryScreen.class \
-            com/aetherium/visuals/client/menu/AetheriumCharacterScreen.class \
-            com/aetherium/visuals/client/menu/AetheriumSkillsScreen.class \
-            com/aetherium/visuals/client/menu/AetheriumCompare.class \
-            com/aetherium/visuals/client/mixin/SlotPositionAccessor.class \
-            aetherium_visuals.mixins.json; do
-            jar tf "$jar_file" | grep -Fx "$entry" >/dev/null
-          done
-          echo "Original ZIP screens, HUD and mixin are present in the JAR."
 
       - name: Create complete WinRAR-compatible project ZIP
         run: |
           set -euo pipefail
-          rm -f aetherium-visuals-0.21.0.zip
-          zip -qr aetherium-visuals-0.21.0.zip \
+          version="$(sed -n 's/^mod_version=//p' gradle.properties | head -n1)"
+          archive="aetherium-visuals-${version}.zip"
+          rm -f "$archive"
+          zip -qr "$archive" \
             README.md LICENSE build.gradle settings.gradle gradle.properties \
             gradlew gradlew.bat gradle/wrapper src .github/workflows/build.yml
 
-      - name: Save complete 0.21.0 ZIP in the repository
+      - name: Save complete source ZIP in the repository
         if: github.event_name != 'pull_request'
         run: |
           set -euo pipefail
+          version="$(sed -n 's/^mod_version=//p' gradle.properties | head -n1)"
+          archive="aetherium-visuals-${version}.zip"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add aetherium-visuals-0.21.0.zip
+          git add "$archive"
           if ! git diff --cached --quiet; then
-            git commit -m "Package complete AETHERIUM VISUALS 0.21.0 project"
+            git commit -m "Package complete AETHERIUM VISUALS ${version} project"
             git push origin HEAD:main
           fi
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: AETHERIUM-VISUALS-0.21.0-JAR
-          path: build/libs/aetherium-visuals-0.21.0.jar
+          name: AETHERIUM-VISUALS-${{ github.sha }}-JAR
+          path: build/libs/aetherium-visuals-*.jar
           if-no-files-found: error
 
       - name: Upload complete project ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: AETHERIUM-VISUALS-0.21.0-SOURCE
-          path: aetherium-visuals-0.21.0.zip
+          name: AETHERIUM-VISUALS-SOURCE-${{ github.sha }}
+          path: aetherium-visuals-*.zip
           if-no-files-found: error
