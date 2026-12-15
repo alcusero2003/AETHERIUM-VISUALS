@@ -48,17 +48,19 @@ jobs:
           fi
           python - <<'PY'
           from pathlib import Path
-          import re
           found = []
           for path in Path("src/client/java").rglob("*.java"):
-              source = path.read_text(encoding="utf-8")
-              updated, count = re.subn(
-                  r"(?m)^(\\s*)(?:private\\s+)?static\\s+void\\s+decor(?=\\s*\\()",
-                  r"\\1public static void decor",
-                  source,
-              )
+              lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+              changed = []
+              count = 0
+              for line in lines:
+                  if "static void decor(" in line:
+                      indent = line[:len(line) - len(line.lstrip())]
+                      line = indent + "public static void decor(" + line.split("static void decor(", 1)[1]
+                      count += 1
+                  changed.append(line)
               if count:
-                  path.write_text(updated, encoding="utf-8")
+                  path.write_text("".join(changed), encoding="utf-8")
                   found.append(str(path))
           assert len(found) == 1, f"Expected one AetheriumPortraits.decor method, found: {found}"
           print("Fixed cross-package access:", found[0])
