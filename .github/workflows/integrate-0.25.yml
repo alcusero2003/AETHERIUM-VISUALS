@@ -46,6 +46,23 @@ jobs:
           else
             cp -a /tmp/aetherium-025/. .
           fi
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          found = []
+          for path in Path("src/client/java").rglob("*.java"):
+              source = path.read_text(encoding="utf-8")
+              updated, count = re.subn(
+                  r"(?m)^(\\s*)(?:private\\s+)?static\\s+void\\s+decor(?=\\s*\\()",
+                  r"\\1public static void decor",
+                  source,
+              )
+              if count:
+                  path.write_text(updated, encoding="utf-8")
+                  found.append(str(path))
+          assert len(found) == 1, f"Expected one AetheriumPortraits.decor method, found: {found}"
+          print("Fixed cross-package access:", found[0])
+          PY
           test -f build.gradle
           test -f settings.gradle
           test -f gradle.properties
