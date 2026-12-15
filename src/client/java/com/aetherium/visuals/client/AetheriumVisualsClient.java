@@ -7,6 +7,10 @@ import com.aetherium.visuals.client.effects.DraconicLavaRenderer;
 import com.aetherium.visuals.client.effects.WorldAmbientParticles;
 import com.aetherium.visuals.client.effects.DecorativeBlockParticles;
 import com.aetherium.visuals.client.hud.AetheriumHud;
+import com.aetherium.visuals.client.npc.NpcListScreen;
+import com.aetherium.visuals.client.npc.NpcNetworking;
+import com.aetherium.visuals.client.menu.AetheriumSections;
+import net.minecraft.client.MinecraftClient;
 import com.aetherium.visuals.client.hud.AetheriumNotifications;
 import com.aetherium.visuals.client.menu.AetheriumArt;
 import com.aetherium.visuals.client.menu.AetheriumCompare;
@@ -40,9 +44,14 @@ public final class AetheriumVisualsClient implements ClientModInitializer {
         AetheriumMenu.register();
         AetheriumArt.register();
         AetheriumHud.register();
+        NpcNetworking.register();
+        AetheriumSections.register("NPC", "Personajes y aldeanos del mundo", "razas", () -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            client.setScreen(new NpcListScreen(client.currentScreen));
+        });
         AetheriumNotifications.register();
         AetheriumCompare.register();
         AetheriumPortraits.register();
-        LOGGER.info("AETHERIUM VISUALS 0.24.0 initialized for Minecraft 1.21.4");
+        LOGGER.info("AETHERIUM VISUALS 0.25.0 initialized for Minecraft 1.21.4");
     }
 }
