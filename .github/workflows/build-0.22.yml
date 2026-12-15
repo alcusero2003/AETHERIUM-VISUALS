@@ -1,0 +1,91 @@
+name: Build AETHERIUM-VISUALS 0.22.0
+
+on:
+  push:
+    paths:
+      - 'aetherium-visuals-0.22.0.zip'
+      - '.github/workflows/build-0.22.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Extract 0.22.0 project
+        run: |
+          set -euo pipefail
+          test -s aetherium-visuals-0.22.0.zip
+          mkdir project
+          unzip -q aetherium-visuals-0.22.0.zip -d project
+          test -f project/build.gradle
+          test -f project/gradle.properties
+          test -d project/src
+          echo "Project files extracted:"
+          find project/src -type f | wc -l
+
+      - name: Set version and prepare Gradle
+        working-directory: project
+        run: |
+          set -euo pipefail
+          sed -i 's/^mod_version=.*/mod_version=0.22.0/' gradle.properties
+          if [ ! -f gradlew ]; then
+            gradle wrapper --gradle-version=8.12.1 --distribution-type=bin
+          fi
+          chmod +x gradlew
+          grep '^mod_version=0.22.0$' gradle.properties
+
+      - name: Build mod
+        working-directory: project
+        run: ./gradlew clean build --no-daemon
+
+      - name: Verify JAR
+        working-directory: project
+        run: |
+          set -euo pipefail
+          JAR="build/libs/aetherium-visuals-0.22.0.jar"
+          test -s "$JAR"
+          unzip -p "$JAR" fabric.mod.json > /tmp/fabric.mod.json
+          python - <<'PY'
+          import json
+          with open("/tmp/fabric.mod.json", encoding="utf-8") as f:
+              meta = json.load(f)
+          assert meta["id"] == "aetherium_visuals", meta
+          assert meta["version"] == "0.22.0", meta
+          assert meta["depends"]["minecraft"] == "1.21.4", meta
+          print("Verified:", meta["id"], meta["version"], "Minecraft", meta["depends"]["minecraft"])
+          PY
+          jar tf "$JAR" | grep -q 'com/aetherium/visuals/client/AetheriumVisualsClient.class'
+
+      - name: Package complete 0.22.0 source
+        working-directory: project
+        run: |
+          set -euo pipefail
+          zip -qr ../aetherium-visuals-0.22.0-UPDATED.zip . \
+            -x './.gradle/*' './build/*' './*.zip'
+
+      - name: Upload verified JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: AETHERIUM-VISUALS-0.22.0-JAR
+          path: project/build/libs/aetherium-visuals-0.22.0.jar
+          if-no-files-found: error
+
+      - name: Upload updated source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: AETHERIUM-VISUALS-0.22.0-SOURCE
+          path: aetherium-visuals-0.22.0-UPDATED.zip
+          if-no-files-found: error
