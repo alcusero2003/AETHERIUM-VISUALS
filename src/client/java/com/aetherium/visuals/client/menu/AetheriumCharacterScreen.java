@@ -117,6 +117,15 @@ public final class AetheriumCharacterScreen extends Screen {
             for (int i = 0; i < lines.length; i++) {
                 context.drawTextWithShadow(textRenderer, lines[i], left + 16, top + 42 + i * 18, 0xFFFFFFFF);
             }
+            // Current race and class, beside the text.
+            int size = Math.min(92, (panelWidth - 250) / 2);
+            if (size >= 40) {
+                portraitFrame(context, true, CharacterMenuState.raceId, CharacterMenuState.raceName,
+                        left + panelWidth - 2 * size - 24, top + 48, size);
+                portraitFrame(context, false, CharacterMenuState.classId, CharacterMenuState.className,
+                        left + panelWidth - size - 16, top + 48, size);
+            }
+            AetheriumPortraits.decor(context, "separador", left + 60, top + 44 + lines.length * 18, panelWidth - 120, 14);
             return;
         }
         int total = filtered().size();
@@ -136,7 +145,8 @@ public final class AetheriumCharacterScreen extends Screen {
                 AetheriumPortraits.draw(context, "icons", race, option.id(), px + size / 4, py + 4, size / 2);
                 context.drawCenteredTextWithShadow(textRenderer, "Sin retrato", px + size / 2, py + size - 12, 0xFFFF9C9C);
             }
-            AetheriumPortraits.decor(context, "marco_retrato", px - 4, py - 4, size + 8, size + 8);
+            context.drawBorder(px - 1, py - 1, size + 2, size + 2, GOLD);
+            context.drawBorder(px - 3, py - 3, size + 6, size + 6, 0xFFA678E8);
             textX = px + size + 10;
         }
         context.enableScissor(left + 10, top + 170, left + panelWidth - 10, bottom);
@@ -154,6 +164,16 @@ public final class AetheriumCharacterScreen extends Screen {
         if (!CharacterMenuState.canSelect) {
             context.drawTextWithShadow(textRenderer, "Sin permiso para elegir", left + 12, top + panelHeight - 21, 0xFFFF9C9C);
         }
+    }
+
+    private void portraitFrame(DrawContext c, boolean race, String id, String name, int x, int y, int size) {
+        if (id == null || id.isBlank()) return;
+        c.drawBorder(x - 2, y - 2, size + 4, size + 4, GOLD);
+        if (!AetheriumPortraits.draw(c, "portraits", race, id, x, y, size)) {
+            AetheriumPortraits.draw(c, "icons", race, id, x, y, size);
+        }
+        AetheriumPortraits.draw(c, "icons", race, id, x + size / 2 - 12, y + size + 6, 24);
+        c.drawCenteredTextWithShadow(textRenderer, name, x + size / 2, y + size + 32, GOLD);
     }
 
     @Override

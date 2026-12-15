@@ -14,7 +14,7 @@ public final class AetheriumPortraits {
     private AetheriumPortraits() {}
 
     /** Draws textures/gui/{what}/{kind}/{id}.png; returns false when there is none. */
-    static boolean draw(DrawContext c, String what, boolean race, String id, int x, int y, int size) {
+    public static boolean draw(DrawContext c, String what, boolean race, String id, int x, int y, int size) {
         if (!id.matches("[a-z0-9_]+")) return false;
         Identifier texture = Identifier.of("aetherium",
                 "textures/gui/" + what + "/" + (race ? "races/" : "classes/") + id + ".png");
@@ -23,32 +23,30 @@ public final class AetheriumPortraits {
         return true;
     }
 
+    private static void emblem(DrawContext c, net.minecraft.client.gui.screen.Screen screen, int x, int y, int size) {
+        String name = screen.getTitle().getString().toLowerCase(java.util.Locale.ROOT);
+        decor(c, "menu_" + name, x, y, size, size);
+    }
+
     static void decor(DrawContext c, String name, int x, int y, int w, int h) {
         Identifier texture = Identifier.of("aetherium", "textures/gui/decor/" + name + ".png");
         if (MinecraftClient.getInstance().getResourceManager().getResource(texture).isEmpty()) return;
         c.drawTexture(RenderLayer::getGuiTextured, texture, x, y, 0, 0, w, h, w, h);
     }
 
-    /** Section emblem over the hub card, plus separator and banners around the title. */
-    private static void hub(DrawContext c, ClickableWidget button) {
-        int size = Math.min(button.getHeight() - 16, 30);
-        if (size < 14) return;
-        String name = button.getMessage().getString().toLowerCase(java.util.Locale.ROOT);
-        decor(c, "menu_" + name, button.getX() + (button.getWidth() - size) / 2, button.getY() + 3, size, size);
-    }
-
     /** Gold corners and a violet gem over existing buttons; positions and sizes stay. */
     public static void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
             boolean ours = screen instanceof AetheriumHubScreen || screen instanceof AetheriumCatalogScreen
-                    || screen instanceof AetheriumSectionScreen || screen instanceof AetheriumCharacterScreen;
+                    || screen instanceof AetheriumSectionScreen || screen instanceof AetheriumCharacterScreen
+                    || screen instanceof AetheriumInventoryScreen;
             if (!ours) return;
             ScreenEvents.afterRender(screen).register((current, c, mouseX, mouseY, delta) -> {
                 List<ClickableWidget> widgets = Screens.getButtons(current);
                 for (ClickableWidget button : widgets) {
+                    if (current instanceof AetheriumInventoryScreen) break;
                     if (button.visible && button.getHeight() >= 18 && button.getWidth() < current.width / 2) {
                         ornament(c, button.getX(), button.getY(), button.getWidth(), button.getHeight());
-                        if (current instanceof AetheriumHubScreen) hub(c, button);
                     }
                 }
                 if (current instanceof AetheriumHubScreen) {
@@ -59,6 +57,22 @@ public final class AetheriumPortraits {
                     }
                 } else if (current instanceof AetheriumSectionScreen) {
                     decor(c, "separador", current.width / 2 - 80, 38, 160, 16);
+                    emblem(c, current, current.width - 70, 20, 44);
+                    emblem(c, current, 26, 20, 44);
+                } else if (current instanceof AetheriumCatalogScreen) {
+                    int top = (current.height - Math.min(260, current.height - 10)) / 2;
+                    decor(c, "separador", current.width / 2 - 70, top + 21, 140, 10);
+                    emblem(c, current, current.width / 2 - 100, top + 4, 22);
+                    emblem(c, current, current.width / 2 + 78, top + 4, 22);
+                } else if (current instanceof AetheriumInventoryScreen) {
+                    // Only the title strip, so no slot or button is covered.
+                    int left = (current.width - 440) / 2;
+                    int top = (current.height - 260) / 2;
+                    decor(c, "estandarte_izq", left + 118, top + 3, 12, 18);
+                    decor(c, "estandarte_der", left + 310, top + 3, 12, 18);
+                    decor(c, "menu_inventario", left + 138, top + 4, 16, 16);
+                    decor(c, "menu_clases", left + 286, top + 4, 16, 16);
+                    decor(c, "separador", left + 160, top + 20, 120, 8);
                 }
             });
         });

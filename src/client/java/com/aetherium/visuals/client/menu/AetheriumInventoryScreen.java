@@ -171,7 +171,7 @@ public final class AetheriumInventoryScreen extends InventoryScreen {
                 "Vida: " + Math.round(player.getHealth()),
                 "Nivel MC: " + player.experienceLevel,
                 "Armadura: " + player.getArmor(),
-                "Raza: —", "Clase: —", "Dinero: —"};
+                "Raza: " + CharacterMenuState.raceName, "Clase: " + CharacterMenuState.className, "Dinero: —"};
         for (int i = 0; i < info.length; i++) {
             context.drawTextWithShadow(textRenderer, info[i], 12, 156 + i * 13, 0xFFF0EAF7);
         }
