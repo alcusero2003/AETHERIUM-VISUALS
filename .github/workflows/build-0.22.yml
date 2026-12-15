@@ -52,7 +52,16 @@ jobs:
 
       - name: Build mod
         working-directory: project
-        run: ./gradlew clean build --no-daemon
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4; do
+            echo "Gradle build attempt $attempt/4"
+            if ./gradlew clean build --no-daemon --refresh-dependencies; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then sleep 25; fi
+          done
+          exit 1
 
       - name: Verify JAR
         working-directory: project
