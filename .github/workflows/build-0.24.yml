@@ -3,10 +3,13 @@ name: Build AETHERIUM-VISUALS 0.24.0
 on:
   push:
     branches: ["update/visual-0.24.0"]
+    paths:
+      - ".github/workflows/build-0.24.yml"
+      - "aetherium-visuals-0.24.0.zip"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -46,7 +49,7 @@ jobs:
               exit 1
             fi
           fi
-          cp build.gradle settings.gradle gradle.properties gradlew README.md LICENSE project/
+          cp build.gradle settings.gradle gradle.properties gradlew gradlew.bat README.md LICENSE project/
           cp -a gradle project/
           test -d project/src
           test -f project/build.gradle
@@ -114,3 +117,17 @@ jobs:
           name: AETHERIUM-VISUALS-0.24.0-FULL-SOURCE
           path: aetherium-visuals-0.24.0-FULL-SOURCE.zip
           if-no-files-found: error
+
+      - name: Commit merged project to update branch
+        run: |
+          set -euo pipefail
+          cp -a project/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- src build.gradle settings.gradle gradle.properties gradlew gradlew.bat gradle README.md LICENSE
+          if ! git diff --cached --quiet; then
+            git commit -m "Integrate complete AETHERIUM-VISUALS 0.24.0 source"
+            git push origin HEAD:update/visual-0.24.0
+          else
+            echo "Merged source is already committed."
+          fi
