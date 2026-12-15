@@ -24,16 +24,24 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      - name: Download exact 0.22.0 source archive
+      - name: Download and extract 0.22.0 source archive
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 --retry-delay 2 \
             "https://raw.githubusercontent.com/alcusero2003/AETHERIUM-VISUALS/c034041a2386ff19ce70fac3ae0fae880f7c02ad/aetherium-visuals-0.22.0.zip" \
             --output aetherium-visuals-0.22.0.zip
           test -s aetherium-visuals-0.22.0.zip
-          sha256sum aetherium-visuals-0.22.0.zip
+          unzip -tq aetherium-visuals-0.22.0.zip
+          echo "Archive root entries:"
+          unzip -Z1 aetherium-visuals-0.22.0.zip | head -20
           mkdir project
           unzip -q aetherium-visuals-0.22.0.zip -d project
+          if [ ! -f project/build.gradle ]; then
+            BUILD_FILE="$(find project -mindepth 2 -name build.gradle -print -quit)"
+            test -n "$BUILD_FILE"
+            PROJECT_DIR="$(dirname "$BUILD_FILE")"
+            cp -a "$PROJECT_DIR"/. project/
+          fi
           test -f project/build.gradle
           test -f project/gradle.properties
           test -d project/src
