@@ -1,6 +1,7 @@
 package com.aetherium.visuals.client.hud;
 
 import com.aetherium.visuals.client.menu.AetheriumHubScreen;
+import com.aetherium.visuals.client.menu.AetheriumPortraits;
 import com.aetherium.visuals.client.menu.AetheriumSectionScreen;
 import com.aetherium.visuals.client.menu.AetheriumTheme;
 import com.aetherium.visuals.client.menu.CharacterMenuState;
@@ -8,8 +9,6 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Properties;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -50,44 +49,60 @@ public final class AetheriumHud {
         });
     }
 
-    private static List<String> lines(MinecraftClient client) {
-        var player = client.player;
-        String[] values = {
-                Math.round(player.getHealth()) + " / " + Math.round(player.getMaxHealth()),
-                String.valueOf(player.getArmor()),
-                String.valueOf(player.experienceLevel),
-                CharacterMenuState.raceName,
-                CharacterMenuState.className};
-        List<String> out = new ArrayList<>();
-        for (int i = 0; i < FIELDS.length; i++) {
-            String v = values[i];
-            boolean empty = v == null || v.isBlank() || v.equals("—") || v.startsWith("Sin ");
-            if (shown[i] && !empty) out.add(FIELDS[i] + ": " + v);
-        }
-        return out;
+    private static boolean chosen(String v) {
+        return v != null && !v.isBlank() && !v.equals("—") && !v.startsWith("Sin ");
     }
 
     static void draw(DrawContext c) {
         MinecraftClient client = MinecraftClient.getInstance();
-        List<String> lines = lines(client);
-        if (lines.isEmpty()) return;
-        int w = 0;
-        for (String line : lines) w = Math.max(w, client.textRenderer.getWidth(line));
+        var player = client.player;
+        var font = client.textRenderer;
+        boolean race = shown[3] && chosen(CharacterMenuState.raceName);
+        boolean job = shown[4] && chosen(CharacterMenuState.className);
+        String stats = (shown[1] ? "Armadura " + player.getArmor() + "  " : "")
+                + (shown[2] ? "Nivel " + player.experienceLevel : "");
+        String name = player.getName().getString();
+        int w = Math.max(112, Math.max(font.getWidth(name), font.getWidth(stats)) + 14);
+        if (race) w = Math.max(w, font.getWidth(CharacterMenuState.raceName) + 30);
+        if (job) w = Math.max(w, font.getWidth(CharacterMenuState.className) + 30);
+        int height = 18 + (shown[0] ? 13 : 0) + (stats.isEmpty() ? 0 : 12) + (race ? 14 : 0) + (job ? 14 : 0);
         float s = scale / 100F;
-        int height = lines.size() * 11 + 7;
-        // Keep the panel on screen after a resolution change.
-        int px = Math.max(0, Math.min(x, c.getScaledWindowWidth() - Math.round((w + 12) * s)));
+        int px = Math.max(0, Math.min(x, c.getScaledWindowWidth() - Math.round(w * s)));
         int py = Math.max(0, Math.min(y, c.getScaledWindowHeight() - Math.round(height * s)));
         int accent = AetheriumTheme.current().accent;
+        int alpha = (opacity * 255 / 100) << 24;
         c.getMatrices().push();
         c.getMatrices().translate(px, py, 0);
         c.getMatrices().scale(s, s, 1);
-        c.fill(0, 0, w + 12, height, (opacity * 255 / 100) << 24 | 0x0E0C1E);
-        c.fill(0, 0, 2, height, accent);
-        for (int i = 0; i < lines.size(); i++) {
-            c.drawTextWithShadow(client.textRenderer, lines.get(i), 7, 5 + i * 11, 0xFFFFFFFF);
+        c.fillGradient(0, 0, w, height, alpha | 0x1E1838, alpha | 0x080712);
+        c.drawBorder(0, 0, w, height, accent);
+        for (int cx : new int[]{0, w - 3}) {
+            c.fill(cx, 0, cx + 3, 3, 0xFFE8C77A);
+            c.fill(cx, height - 3, cx + 3, height, 0xFFE8C77A);
         }
+        c.drawTextWithShadow(font, name, 7, 5, accent);
+        int row = 17;
+        if (shown[0]) {
+            float ratio = Math.max(0, Math.min(1, player.getHealth() / player.getMaxHealth()));
+            c.fill(6, row, w - 6, row + 10, 0xC0300A12);
+            c.fillGradient(6, row, 6 + Math.round((w - 12) * ratio), row + 10, 0xFFE8495A, 0xFF9C1C30);
+            c.drawCenteredTextWithShadow(font, Math.round(player.getHealth()) + " / "
+                    + Math.round(player.getMaxHealth()), w / 2, row + 1, 0xFFFFFFFF);
+            row += 13;
+        }
+        if (!stats.isEmpty()) {
+            c.drawTextWithShadow(font, stats, 7, row + 1, 0xFFE8E1D0);
+            row += 12;
+        }
+        if (race) row = emblemLine(c, true, CharacterMenuState.raceId, CharacterMenuState.raceName, row);
+        if (job) emblemLine(c, false, CharacterMenuState.classId, CharacterMenuState.className, row);
         c.getMatrices().pop();
+    }
+
+    private static int emblemLine(DrawContext c, boolean race, String id, String text, int row) {
+        AetheriumPortraits.draw(c, "icons", race, id, 6, row, 13);
+        c.drawTextWithShadow(MinecraftClient.getInstance().textRenderer, text, 23, row + 3, 0xFFFFFFFF);
+        return row + 14;
     }
 
     private static void load() {
