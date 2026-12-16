@@ -36,7 +36,6 @@ jobs:
       - name: Download known-good 0.28.0 full source
         uses: actions/download-artifact@v4
         with:
-          name: AETHERIUM-VISUALS-0.28.0-FULL-SOURCE
           artifact-ids: 17055558164
           repository: alcusero2003/AETHERIUM-VISUALS
           run-id: 49923606462
