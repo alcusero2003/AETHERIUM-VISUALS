@@ -7,6 +7,7 @@ on:
     paths:
       - 'aetherium-visuals-0.29.0 (1).zip'
       - '.github/workflows/build-0.29.yml'
+      - 'src/**'
   workflow_dispatch:
 
 permissions:
