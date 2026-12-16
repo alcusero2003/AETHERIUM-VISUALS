@@ -32,16 +32,12 @@ jobs:
         with:
           gradle-version: '8.12.1'
 
-      # The 0.29 ZIP contains the changed src/ tree and gradle.properties,
-      # not a complete Gradle project. Restore the known-good 0.28 project first.
-      - name: Download known-good 0.28.0 full source
-        uses: actions/download-artifact@v4
+      # Restore the known-good complete Gradle project directly from the 0.28.0 branch.
+      - name: Checkout known-good 0.28.0 source
+        uses: actions/checkout@v4
         with:
-          artifact-ids: 17055558164
-          repository: alcusero2003/AETHERIUM-VISUALS
-          run-id: 49923606462
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: base-download
+          ref: update/visual-0.28.0
+          path: base-project
 
       - name: Extract 0.28.0 base and overlay 0.29.0 changes
         id: project
@@ -50,19 +46,11 @@ jobs:
           set -euo pipefail
           archive="aetherium-visuals-0.29.0 (1).zip"
           test -s "$archive"
-          mkdir -p base-extracted update-extracted
-          # The downloaded Actions artifact may itself contain a source ZIP.
-          while IFS= read -r -d '' nested; do
-            unzip -q "$nested" -d base-extracted
-          done < <(find base-download -type f -name '*.zip' -print0)
-          # Also accept an artifact that already expanded to the project tree.
-          base_build="$(find base-download base-extracted -type f \( -name build.gradle -o -name build.gradle.kts \) -print -quit || true)"
-          if [ -z "$base_build" ]; then
-            echo "::error::Could not find Gradle project inside the 0.28.0 full-source artifact."
-            find base-download base-extracted -maxdepth 5 -type f | head -n 160
-            exit 1
-          fi
-          project_dir="$(dirname "$base_build")"
+          mkdir -p update-extracted
+          project_dir="base-project"
+          test -f "$project_dir/build.gradle"
+          test -f "$project_dir/settings.gradle"
+          test -f "$project_dir/gradle.properties"
           unzip -q "$archive" -d update-extracted
           test -d update-extracted/src
           # Preserve all 0.28 files; only replace/add files supplied by 0.29.
