@@ -28,6 +28,7 @@ public final class AetheriumPortraits {
         decor(c, "menu_" + name, x, y, size, size);
     }
 
+    // Public so NPC screens in the sibling npc package can reuse menu decorations.
     public static void decor(DrawContext c, String name, int x, int y, int w, int h) {
         Identifier texture = Identifier.of("aetherium", "textures/gui/decor/" + name + ".png");
         if (MinecraftClient.getInstance().getResourceManager().getResource(texture).isEmpty()) return;
