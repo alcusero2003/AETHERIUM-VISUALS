@@ -9,6 +9,7 @@ on:
       - '.github/workflows/build-0.29.yml'
   workflow_dispatch:
 
+# Build the uploaded archive in isolation; do not publish or overwrite main.
 permissions:
   contents: read
 
