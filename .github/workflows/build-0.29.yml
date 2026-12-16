@@ -58,6 +58,15 @@ jobs:
           test -n "$src_dir"
           test -n "$(find "$src_dir" -type f -name '*.java' -print -quit)"
           cp -a "$src_dir/." "$project_dir/src/"
+          # Ensure the NPC screens can call the portrait helper across packages.
+          portraits="$project_dir/src/client/java/com/aetherium/visuals/client/menu/AetheriumPortraits.java"
+          if test -f "$portraits"; then
+            perl -0pi -e 's/^(\s*)static\s+void\s+decor\(/$1public static void decor(/m' "$portraits"
+            grep -n 'decor(' "$portraits" | head -5
+          else
+            echo "Missing AetheriumPortraits.java after overlay"
+            exit 1
+          fi
           echo "Integrated project root: $project_dir"
           sed -i 's/^mod_version=.*/mod_version=0.29.0/' "$project_dir/gradle.properties"
           grep -q '^mod_version=0.29.0$' "$project_dir/gradle.properties"
