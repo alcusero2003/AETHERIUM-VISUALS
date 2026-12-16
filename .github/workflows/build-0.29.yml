@@ -67,6 +67,11 @@ jobs:
           # Preserve all 0.28 files; only replace/add files supplied by 0.29.
           mkdir -p "$project_dir/src"
           cp -a update-extracted/src/. "$project_dir/src/"
+          # 0.29 NPC screens call the shared decoration helper from another package.
+          portraits="$project_dir/src/client/java/com/aetherium/visuals/client/menu/AetheriumPortraits.java"
+          test -f "$portraits"
+          sed -i 's/private static void decor(/public static void decor(/' "$portraits"
+          grep -q 'public static void decor(' "$portraits"
           test -f "$project_dir/gradle.properties"
           sed -i 's/^mod_version=.*/mod_version=0.29.0/' "$project_dir/gradle.properties"
           grep -q '^mod_version=0.29.0$' "$project_dir/gradle.properties"
