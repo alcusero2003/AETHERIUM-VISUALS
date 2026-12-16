@@ -33,6 +33,18 @@ public final class AetheriumHubScreen extends Screen {
     private final java.util.Set<String> favorites = new java.util.LinkedHashSet<>();
     private final List<Card> cards = new ArrayList<>();
     private TextFieldWidget search;
+    private static final String[] TABS = {"Todo", "Personaje", "Mundo", "Social", "Otros"};
+    private static int tab;
+    private static final int GRID_TOP = 64;
+
+    private static String category(String name) {
+        return switch (name) {
+            case "Perfil", "Inventario", "Razas", "Clases", "Habilidades", "Rangos", "Forja" -> "Personaje";
+            case "Mundo", "Bestiario", "Monturas", "Misiones", "Dioses" -> "Mundo";
+            case "Clanes", "Facciones", "Comercio", "NPC" -> "Social";
+            default -> "Otros";
+        };
+    }
     private long openedAt;
     private double turn;
     private int zoom = 70, scroll, rows, visibleRows, rowHeight, cardWidth;
@@ -65,12 +77,17 @@ public final class AetheriumHubScreen extends Screen {
         });
         addDrawableChild(search);
         cardWidth = (width - leftWidth() - 18) / 4;
-        rowHeight = Math.max(36, Math.min(56, (height - 70) / 4));
+        rowHeight = Math.max(36, Math.min(56, (height - GRID_TOP - 28) / 4));
         for (String[] s : SECTIONS) add(s[0], s[1], s[0].toLowerCase(Locale.ROOT), () -> open(s[0]));
         for (AetheriumSections.Section extra : AetheriumSections.extra()) {
             add(extra.name(), extra.description(), extra.icon(), extra.action());
         }
-        visibleRows = Math.max(1, (height - 68) / rowHeight);
+        visibleRows = Math.max(1, (height - GRID_TOP - 28) / rowHeight);
+        for (int i = 0; i < TABS.length; i++) {
+            int index = i;
+            int tabWidth = Math.min(86, (cardWidth * 4 - 8) / TABS.length);
+            addDrawableChild(new TabButton(leftWidth() + i * (tabWidth + 2), 38, tabWidth, 18, TABS[i], index));
+        }
         layout();
     }
 
@@ -86,7 +103,9 @@ public final class AetheriumHubScreen extends Screen {
         List<Card> shown = new ArrayList<>();
         for (Card card : cards) {
             card.visible = false;
-            if (card.getMessage().getString().toLowerCase(Locale.ROOT).contains(wanted)) shown.add(card);
+            String cardName = card.getMessage().getString();
+            boolean inTab = tab == 0 || TABS[tab].equals(category(cardName));
+            if (inTab && cardName.toLowerCase(Locale.ROOT).contains(wanted)) shown.add(card);
         }
         shown.sort(java.util.Comparator.comparingInt(c -> c.favorite() ? 0 : 1));
         rows = (shown.size() + 3) / 4;
@@ -94,7 +113,7 @@ public final class AetheriumHubScreen extends Screen {
         for (int i = 0; i < shown.size(); i++) {
             int row = i / 4 - scroll;
             shown.get(i).visible = row >= 0 && row < visibleRows;
-            shown.get(i).setPosition(leftWidth() + (i % 4) * cardWidth, 40 + row * rowHeight);
+            shown.get(i).setPosition(leftWidth() + (i % 4) * cardWidth, GRID_TOP + row * rowHeight);
         }
     }
 
@@ -153,12 +172,12 @@ public final class AetheriumHubScreen extends Screen {
         if (rows > visibleRows) {
             int track = visibleRows * rowHeight - 6, bar = width - 12;
             int thumb = Math.max(14, track * visibleRows / rows);
-            int top = 40 + (track - thumb) * scroll / (rows - visibleRows);
-            c.fill(bar, 40, bar + 4, 40 + track, 0x90100C20);
+            int top = GRID_TOP + (track - thumb) * scroll / (rows - visibleRows);
+            c.fill(bar, GRID_TOP, bar + 4, GRID_TOP + track, 0x90100C20);
             c.fill(bar, top, bar + 4, top + thumb, accent);
             if (scroll < rows - visibleRows) {
                 c.drawCenteredTextWithShadow(textRenderer, "▼ Más abajo: usa la rueda",
-                        leftWidth() + cardWidth * 2, 40 + visibleRows * rowHeight - 3, accent);
+                        leftWidth() + cardWidth * 2, GRID_TOP + visibleRows * rowHeight - 3, accent);
             }
         }
         if (client.player == null) return;
@@ -168,6 +187,12 @@ public final class AetheriumHubScreen extends Screen {
                 (float) (center - turn), height / 2F, client.player);
         c.drawCenteredTextWithShadow(textRenderer, client.player.getName().getString(),
                 center, height - 40, accent);
+        String race = CharacterMenuState.raceName, job = CharacterMenuState.className;
+        boolean known = race != null && !race.isBlank() && !race.startsWith("Sin ") && !race.equals("—");
+        if (known) {
+            c.drawCenteredTextWithShadow(textRenderer, race + (job == null || job.startsWith("Sin ") ? "" : " · " + job),
+                    center, height - 29, 0xFFE8E1D0);
+        }
         c.drawTextWithShadow(textRenderer, "Arrastra para girar · rueda: zoom · clic derecho: favorito",
                 10, height - 18, 0xFFB0A8C0);
         if (animations) {
@@ -221,6 +246,30 @@ public final class AetheriumHubScreen extends Screen {
     @Override
     public boolean shouldPause() {
         return false;
+    }
+
+    private final class TabButton extends ButtonWidget {
+        private final int index;
+
+        TabButton(int x, int y, int w, int h, String label, int index) {
+            super(x, y, w, h, Text.literal(label), b -> {
+                tab = index;
+                scroll = 0;
+                layout();
+            }, DEFAULT_NARRATION_SUPPLIER);
+            this.index = index;
+        }
+
+        @Override
+        protected void renderWidget(DrawContext c, int mouseX, int mouseY, float delta) {
+            int accent = AetheriumTheme.current().accent;
+            boolean current = tab == index;
+            c.fillGradient(getX(), getY(), getX() + width, getY() + height,
+                    current ? 0xF05A4690 : isSelected() ? 0xE0382C62 : 0xD01A1632, 0xE00A0916);
+            c.fill(getX(), getY() + height - 2, getX() + width, getY() + height, current ? accent : 0x60FFFFFF & accent);
+            c.drawCenteredTextWithShadow(textRenderer, getMessage(), getX() + width / 2, getY() + 5,
+                    current ? 0xFFFFFFFF : 0xFFC9C2D8);
+        }
     }
 
     private final class Card extends ButtonWidget {
