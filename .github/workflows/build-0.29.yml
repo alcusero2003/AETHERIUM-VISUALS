@@ -44,39 +44,43 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          archive="$GITHUB_WORKSPACE/aetherium-visuals-0.29.0 (1).zip"
-          echo "Workspace: $GITHUB_WORKSPACE"
-          echo "Root contents:"
-          ls -la "$GITHUB_WORKSPACE"
-          test -s "$archive"
-          unzip -t "$archive"
-          project_dir="$GITHUB_WORKSPACE/base-project"
-          echo "Base project contents:"
-          ls -la "$project_dir"
-          test -f "$project_dir/build.gradle"
+          workspace="$GITHUB_WORKSPACE"
+          base_archive="$workspace/base-project/aetherium-visuals-0.28.0.zip"
+          update_archive="$workspace/aetherium-visuals-0.29.0 (1).zip"
+          test -s "$base_archive"
+          test -s "$update_archive"
+          unzip -t "$base_archive"
+          unzip -t "$update_archive"
+          mkdir -p "$workspace/base-extracted" "$workspace/update-extracted"
+          unzip -q "$base_archive" -d "$workspace/base-extracted"
+          unzip -q "$update_archive" -d "$workspace/update-extracted"
+          echo "0.28 archive top-level:"
+          find "$workspace/base-extracted" -maxdepth 3 -type f | head -80
+          project_file="$(find "$workspace/base-extracted" -type f -name build.gradle -print -quit)"
+          test -n "$project_file"
+          project_dir="$(dirname "$project_file")"
           test -f "$project_dir/settings.gradle"
           test -f "$project_dir/gradle.properties"
-          mkdir -p "$GITHUB_WORKSPACE/update-extracted"
-          unzip -q "$archive" -d "$GITHUB_WORKSPACE/update-extracted"
-          echo "Extracted archive tree:"
-          find "$GITHUB_WORKSPACE/update-extracted" -maxdepth 4 -type d | head -100
-          src_dir="$(find "$GITHUB_WORKSPACE/update-extracted" -type d -name src -print -quit)"
+          src_dir="$(find "$workspace/update-extracted" -type d -name src -print -quit)"
           test -n "$src_dir"
           test -n "$(find "$src_dir" -type f -name '*.java' -print -quit)"
-          mkdir -p "$project_dir/src"
           cp -a "$src_dir/." "$project_dir/src/"
-          portraits="$project_dir/src/client/java/com/aetherium/visuals/client/menu/AetheriumPortraits.java"
-          test -f "$portraits"
-          sed -i 's/private static void decor(/public static void decor(/' "$portraits"
-          grep -q 'public static void decor(' "$portraits"
+          echo "Integrated project root: $project_dir"
+          echo "Integrated Gradle version before update:"
+          grep '^mod_version=' "$project_dir/gradle.properties" || true
           sed -i 's/^mod_version=.*/mod_version=0.29.0/' "$project_dir/gradle.properties"
           grep -q '^mod_version=0.29.0$' "$project_dir/gradle.properties"
+          portraits="$project_dir/src/client/java/com/aetherium/visuals/client/menu/AetheriumPortraits.java"
+          if test -f "$portraits"; then
+            echo "AetheriumPortraits helper declaration:"
+            grep -n 'decor(' "$portraits" || true
+          fi
           echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
-          echo "Java sources:"
+          echo "Java source count:"
           find "$project_dir/src" -type f -name '*.java' | wc -l
-          echo "Resource files:"
+          echo "Resource count:"
           find "$project_dir/src" -type f \( -name '*.png' -o -name '*.json' -o -name '*.ogg' \) | wc -l
-          echo "0.29 overlay applied over complete 0.28.0 project."
+          echo "0.29 sources overlaid on extracted 0.28.0 full-source archive."
 
       - name: Compile AETHERIUM-VISUALS 0.29.0
         working-directory: ${{ steps.project.outputs.project_dir }}
