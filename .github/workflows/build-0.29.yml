@@ -1,0 +1,100 @@
+name: Build AETHERIUM-VISUALS 0.29.0
+
+on:
+  push:
+    branches:
+      - update/visual-0.29.0
+    paths:
+      - 'aetherium-visuals-0.29.0 (1).zip'
+      - '.github/workflows/build-0.29.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout version branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12.1'
+
+      - name: Inspect and extract uploaded 0.29.0 project
+        id: project
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="aetherium-visuals-0.29.0 (1).zip"
+          test -s "$archive"
+          mkdir -p extracted
+          unzip -q "$archive" -d extracted
+          echo "Archive entries:"
+          unzip -l "$archive" | tail -n 35
+          build_file="$(find extracted -type f \( -name build.gradle -o -name build.gradle.kts \) -print -quit)"
+          if [ -z "$build_file" ]; then
+            echo "::error::The uploaded ZIP does not contain build.gradle or build.gradle.kts."
+            find extracted -maxdepth 4 -type f | head -n 120
+            exit 1
+          fi
+          project_dir="$(dirname "$build_file")"
+          echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
+          echo "Using project directory: $project_dir"
+          find "$project_dir/src" -type f -name '*.java' 2>/dev/null | wc -l | tee java-count.txt
+          test -f "$project_dir/gradle.properties"
+          sed -i 's/^mod_version=.*/mod_version=0.29.0/' "$project_dir/gradle.properties"
+          grep '^mod_version=' "$project_dir/gradle.properties"
+
+      - name: Compile uploaded 0.29.0 source
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        run: gradle clean build --no-daemon --stacktrace
+
+      - name: Verify Fabric JAR
+        shell: bash
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        run: |
+          set -euo pipefail
+          jar_file="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' | head -n 1)"
+          test -n "$jar_file"
+          test -s "$jar_file"
+          unzip -p "$jar_file" fabric.mod.json > "$RUNNER_TEMP/fabric.mod.json"
+          python - "$RUNNER_TEMP/fabric.mod.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as f:
+              meta = json.load(f)
+          assert meta.get("id") == "aetherium_visuals", meta
+          assert meta.get("version") == "0.29.0", meta
+          assert meta.get("depends", {}).get("minecraft") == "1.21.4", meta
+          assert meta.get("entrypoints", {}).get("client"), "Missing Fabric client entrypoint"
+          print("Verified AETHERIUM-VISUALS", meta["version"], "for Minecraft", meta["depends"]["minecraft"])
+          PY
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          cp "$jar_file" "$GITHUB_WORKSPACE/output/"
+
+      - name: Upload 0.29.0 JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AETHERIUM-VISUALS-0.29.0-JAR
+          path: output/*.jar
+          if-no-files-found: error
+
+      - name: Upload extracted source and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AETHERIUM-VISUALS-0.29.0-BUILD-DIAGNOSTICS
+          path: |
+            extracted/
+            java-count.txt
+          if-no-files-found: warn
