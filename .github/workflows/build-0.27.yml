@@ -1,0 +1,172 @@
+name: Build AETHERIUM VISUALS 0.27.0 from 0.26.0
+
+on:
+  push:
+    branches: ["update/visual-0.27.0-from-0.26.0"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout 0.26.0 base branch
+        uses: actions/checkout@v4
+        with:
+          ref: update/visual-0.27.0-from-0.26.0
+          path: base
+
+      - name: Checkout 0.27.0 update archive
+        uses: actions/checkout@v4
+        with:
+          ref: update/visual-0.27.0
+          path: update-027
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Overlay 0.26.0 then 0.27.0 on the complete project
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s base/aetherium-visuals-0.26.0.zip
+          test -s update-027/aetherium-visuals-0.27.0.zip
+          unzip -tq base/aetherium-visuals-0.26.0.zip
+          unzip -tq update-027/aetherium-visuals-0.27.0.zip
+
+          mkdir -p project
+          cp -a base/src project/
+
+          overlay_archive() {
+            local archive="$1"
+            local destination="$2"
+            local temp="overlay-$destination"
+            mkdir -p "$temp"
+            unzip -q "$archive" -d "$temp"
+
+            if [ -d "$temp/src" ]; then
+              cp -a "$temp"/. project/
+            else
+              local src_dir
+              src_dir="$(find "$temp" -type d -name src -print -quit)"
+              if [ -z "$src_dir" ]; then
+                echo "Archive $archive does not contain a recognizable src directory."
+                find "$temp" -maxdepth 4 -type f | head -150
+                exit 1
+              fi
+              local root="${src_dir%/src}"
+              cp -a "$root"/. project/
+            fi
+          }
+
+          # Apply the 0.26.0 patch first, then the user's 0.27.0 update.
+          overlay_archive "base/aetherium-visuals-0.26.0.zip" "026"
+          overlay_archive "update-027/aetherium-visuals-0.27.0.zip" "027"
+
+          for f in build.gradle settings.gradle gradle.properties gradlew gradlew.bat README.md LICENSE; do
+            [ ! -f "base/$f" ] || cp "base/$f" project/
+          done
+          [ ! -d base/gradle ] || cp -a base/gradle project/
+
+          test -f project/build.gradle
+          test -f project/settings.gradle
+          test -f project/gradle/wrapper/gradle-wrapper.jar
+          test -f project/src/main/resources/fabric.mod.json
+          echo "Merged Java source files: $(find project/src -type f -name '*.java' | wc -l)"
+
+          # The NPC screens call this helper from a different package. Ensure
+          # the merged 0.27 source exposes it publicly even if an older ZIP
+          # overlay supplied a package-private declaration.
+          PORTRAITS="$(find project/src -type f -name AetheriumPortraits.java -print -quit)"
+          test -n "$PORTRAITS"
+          python - "$PORTRAITS" <<'PY'
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          lines = p.read_text(encoding="utf-8").splitlines()
+          for i, line in enumerate(lines):
+              if "static void decor(" in line:
+                  if "public static void decor(" not in line:
+                      lines[i] = line.replace("static void decor(", "public static void decor(", 1)
+                  break
+          else:
+              raise SystemExit(f"Could not locate decor() declaration in {p}")
+          p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+          grep -n 'public static void decor' "$PORTRAITS"
+
+      - name: Set release version 0.27.0
+        working-directory: project
+        run: |
+          set -euo pipefail
+          sed -i 's/^mod_version=.*/mod_version=0.27.0/' gradle.properties
+          chmod +x gradlew
+          grep '^mod_version=0.27.0$' gradle.properties
+
+      - name: Build mod
+        working-directory: project
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4; do
+            echo "Gradle build attempt $attempt/4"
+            if ./gradlew clean build --no-daemon --refresh-dependencies; then exit 0; fi
+            if [ "$attempt" -lt 4 ]; then sleep 25; fi
+          done
+          exit 1
+
+      - name: Verify JAR metadata and client entrypoint
+        working-directory: project
+        run: |
+          set -euo pipefail
+          JAR="build/libs/aetherium-visuals-0.27.0.jar"
+          test -s "$JAR"
+          unzip -p "$JAR" fabric.mod.json > /tmp/fabric.mod.json
+          python - <<'PY'
+          import json, subprocess
+          with open("/tmp/fabric.mod.json", encoding="utf-8") as f:
+              meta = json.load(f)
+          assert meta["id"] == "aetherium_visuals", meta
+          assert meta["version"] == "0.27.0", meta
+          assert meta["depends"]["minecraft"] == "1.21.4", meta
+          entries = subprocess.check_output(["jar", "tf", "build/libs/aetherium-visuals-0.27.0.jar"], text=True).splitlines()
+          for ep in meta.get("entrypoints", {}).get("client", []):
+              assert ep.replace(".", "/") + ".class" in entries, ep
+          print("Verified AETHERIUM VISUALS", meta["version"])
+          PY
+
+      - name: Package complete source
+        working-directory: project
+        run: |
+          set -euo pipefail
+          zip -qr ../aetherium-visuals-0.27.0-FULL-SOURCE.zip . -x './.gradle/*' './build/*' './*.zip'
+
+      - name: Upload JAR and full source
+        uses: actions/upload-artifact@v4
+        with:
+          name: AETHERIUM-VISUALS-0.27.0
+          path: |
+            project/build/libs/aetherium-visuals-0.27.0.jar
+            aetherium-visuals-0.27.0-FULL-SOURCE.zip
+          if-no-files-found: error
+
+      - name: Commit integrated 0.27.0 project to update branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd base
+          cp -a ../project/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- src build.gradle settings.gradle gradle.properties gradlew gradlew.bat gradle README.md LICENSE
+          if ! git diff --cached --quiet; then
+            git commit -m "Integrate AETHERIUM VISUALS 0.27.0 on 0.26.0 base"
+            git push origin HEAD:update/visual-0.27.0-from-0.26.0
+          fi

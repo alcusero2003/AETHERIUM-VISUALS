@@ -52,6 +52,6 @@ public final class AetheriumVisualsClient implements ClientModInitializer {
         AetheriumNotifications.register();
         AetheriumCompare.register();
         AetheriumPortraits.register();
-        LOGGER.info("AETHERIUM VISUALS 0.25.0 initialized for Minecraft 1.21.4");
+        LOGGER.info("AETHERIUM VISUALS 0.27.0 initialized for Minecraft 1.21.4");
     }
 }

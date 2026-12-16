@@ -121,32 +121,74 @@ public final class AetheriumInventoryScreen extends InventoryScreen {
     @Override
     protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
         placeButtons();
-        AetheriumTheme theme = AetheriumTheme.current();
+        int accent = AetheriumTheme.current().accent;
         // Translucent panel so the illustration shows through.
-        context.fill(x, y, x + backgroundWidth, y + backgroundHeight, 0xD00E0C1E);
-        context.drawBorder(x, y, backgroundWidth, backgroundHeight, theme.accent);
-        context.drawBorder(x + 3, y + 3, backgroundWidth - 6, backgroundHeight - 6, theme.accent);
-        context.drawBorder(x + 32, y + 28, 68, 120, theme.accent);
-        context.fill(x + 148, y + 222, x + 346, y + 223, theme.accent);
+        context.fillGradient(x, y, x + backgroundWidth, y + backgroundHeight, 0xD2161230, 0xD20A0817);
+        context.drawBorder(x, y, backgroundWidth, backgroundHeight, accent);
+        context.drawBorder(x + 3, y + 3, backgroundWidth - 6, backgroundHeight - 6, 0x80FFFFFF & accent | 0x80000000);
+        corners(context, accent);
+        plate(context, 6, 25, 29, 94, accent);      // armour
+        plate(context, 105, 24, 24, 74, PURPLE);    // off hand, ring and bag
+        plate(context, 164, 36, 118, 58, accent);   // crafting
+        plate(context, 144, 148, 208, 66, accent);  // backpack
+        plate(context, 144, 222, 208, 26, accent);  // quick bar
+
+        // Character frame with a soft light behind the model.
+        context.fillGradient(x + 32, y + 28, x + 100, y + 148, 0x50A678E8, 0x10000000);
+        context.fillGradient(x + 33, y + 129, x + 99, y + 147, 0x00000000, 0x60E8C77A);
+        context.drawBorder(x + 32, y + 28, 68, 120, accent);
+        context.drawBorder(x + 30, y + 26, 72, 124, 0x60E8C77A);
+        for (int[] c : new int[][]{{30, 26}, {99, 26}, {30, 147}, {99, 147}}) {
+            context.fill(x + c[0], y + c[1], x + c[0] + 3, y + c[1] + 3, 0xFFE8C77A);
+        }
+
         for (Slot slot : handler.slots) {
             var stack = slot.getStack();
             // Rare items get their vanilla rarity colour.
             int border = stack.isEmpty() || stack.getRarity() == Rarity.COMMON
-                    ? theme.accent : 0xFF000000 | stack.getRarity().getFormatting().getColorValue();
-            well(context, slot.x, slot.y, border);
+                    ? accent : 0xFF000000 | stack.getRarity().getFormatting().getColorValue();
+            boolean hover = mouseX >= x + slot.x && mouseX < x + slot.x + 16
+                    && mouseY >= y + slot.y && mouseY < y + slot.y + 16;
+            well(context, slot.x, slot.y, hover ? 0xFFFFFFFF : border, hover);
+            if (slot.inventory == client.player.getInventory() && slot.getIndex() <= 8) {
+                context.drawCenteredTextWithShadow(textRenderer, String.valueOf(slot.getIndex() + 1),
+                        x + slot.x + 8, y + slot.y + 19, 0xFFB0A8C0);
+            }
         }
         // Ring and bag slots stay locked until the server can store them.
-        well(context, 110, 52, PURPLE);
-        well(context, 110, 74, PURPLE);
-        context.drawTextWithShadow(textRenderer, "○", x + 115, y + 56, PURPLE);
-        context.drawTextWithShadow(textRenderer, "▣", x + 115, y + 78, PURPLE);
+        well(context, 110, 52, PURPLE, false);
+        well(context, 110, 74, PURPLE, false);
+        AetheriumPortraits.decor(context, "menu_comercio", x + 111, y + 53, 14, 14);
+        AetheriumPortraits.decor(context, "menu_inventario", x + 111, y + 75, 14, 14);
         InventoryScreen.drawEntity(context, x + 33, y + 29, x + 99, y + 147,
                 48, 0.0625F, mouseX, mouseY, client.player);
     }
 
-    private void well(DrawContext context, int sx, int sy, int border) {
-        context.fill(x + sx - 2, y + sy - 2, x + sx + 18, y + sy + 18, 0xE0141026);
-        context.drawBorder(x + sx - 2, y + sy - 2, 20, 20, border);
+    private void plate(DrawContext context, int px, int py, int w, int h, int border) {
+        context.fill(x + px, y + py, x + px + w, y + py + h, 0x90090714);
+        context.drawBorder(x + px, y + py, w, h, border & 0x00FFFFFF | 0x90000000);
+    }
+
+    private void corners(DrawContext context, int accent) {
+        int[][] at = {{0, 0, 1, 1}, {backgroundWidth, 0, -1, 1}, {0, backgroundHeight, 1, -1},
+                {backgroundWidth, backgroundHeight, -1, -1}};
+        for (int[] c : at) {
+            int cx = x + c[0], cy = y + c[1];
+            context.fill(cx, cy, cx + 14 * c[2], cy + 2 * c[3], 0xFFE8C77A);
+            context.fill(cx, cy, cx + 2 * c[2], cy + 14 * c[3], 0xFFE8C77A);
+            context.fill(cx + 5 * c[2], cy + 5 * c[3], cx + 8 * c[2], cy + 8 * c[3], PURPLE);
+        }
+        context.fill(x + backgroundWidth / 2 - 3, y - 1, x + backgroundWidth / 2 + 4, y + 2, PURPLE);
+        context.fill(x + backgroundWidth / 2 - 1, y - 3, x + backgroundWidth / 2 + 2, y + 4, 0xFFC9A8FF);
+    }
+
+    private void well(DrawContext context, int sx, int sy, int border, boolean hover) {
+        int x0 = x + sx - 2, y0 = y + sy - 2;
+        context.fill(x0, y0, x0 + 20, y0 + 20, hover ? 0xF0382C62 : 0xE0141026);
+        context.fill(x0 + 1, y0 + 1, x0 + 19, y0 + 2, 0x30FFFFFF);   // light edge, top
+        context.fill(x0 + 1, y0 + 1, x0 + 2, y0 + 19, 0x30FFFFFF);   // light edge, left
+        context.fill(x0 + 1, y0 + 18, x0 + 19, y0 + 19, 0x60000000); // shadow, bottom
+        context.drawBorder(x0, y0, 20, 20, border);
     }
 
     @Override
