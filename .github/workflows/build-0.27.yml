@@ -89,13 +89,17 @@ jobs:
           PORTRAITS="$(find project/src -type f -name AetheriumPortraits.java -print -quit)"
           test -n "$PORTRAITS"
           python - "$PORTRAITS" <<'PY'
-          import pathlib, re, sys
+          import pathlib, sys
           p = pathlib.Path(sys.argv[1])
-          s = p.read_text(encoding="utf-8")
-          s2, n = re.subn(r'(?m)^(\\s*)(?:public\\s+)?static\\s+void\\s+decor\\s*\\(', r'\\1public static void decor(', s, count=1)
-          if n != 1:
+          lines = p.read_text(encoding="utf-8").splitlines()
+          for i, line in enumerate(lines):
+              if "static void decor(" in line:
+                  if "public static void decor(" not in line:
+                      lines[i] = line.replace("static void decor(", "public static void decor(", 1)
+                  break
+          else:
               raise SystemExit(f"Could not locate decor() declaration in {p}")
-          p.write_text(s2, encoding="utf-8")
+          p.write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
           grep -n 'public static void decor' "$PORTRAITS"
 
