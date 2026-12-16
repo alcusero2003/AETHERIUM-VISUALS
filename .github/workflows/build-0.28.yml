@@ -18,13 +18,13 @@ jobs:
           ref: update/visual-0.28.0
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
           cache: gradle
 
-      - name: Download and validate the exact 0.28.0 archive
+      - name: Validate 0.28.0 archive and complete repository sources
         shell: bash
         run: |
           set -euo pipefail
@@ -33,37 +33,25 @@ jobs:
             --output aetherium-visuals-0.28.0.zip
           test -s aetherium-visuals-0.28.0.zip
           unzip -tq aetherium-visuals-0.28.0.zip
-          mkdir extracted project
-          unzip -q aetherium-visuals-0.28.0.zip -d extracted
-          if [ -d extracted/src ]; then
-            cp -a extracted/. project/
-          else
-            mapfile -t src_dirs < <(find extracted -mindepth 2 -maxdepth 5 -type d -name src -print)
-            if [ "${#src_dirs[@]}" -ne 1 ]; then
-              echo "Could not identify a unique project root containing src/"
-              find extracted -maxdepth 4 -type f | head -150
-              exit 1
-            fi
-            root="${src_dirs[0]%/src}"
-            cp -a "$root"/. project/
-          fi
-          for file in build.gradle settings.gradle gradle.properties gradlew gradlew.bat README.md LICENSE; do
-            if [ ! -f "project/$file" ] && [ -f "$file" ]; then
-              cp "$file" project/
-            fi
+          test -d src/client/java
+          test -f build.gradle
+          test -f gradle.properties
+          test -f gradle/wrapper/gradle-wrapper.jar
+          JAVA_COUNT="$(find src -type f -name '*.java' | wc -l)"
+          echo "Java source files in repository: $JAVA_COUNT"
+          test "$JAVA_COUNT" -ge 40
+          for required in \
+            src/client/java/com/aetherium/visuals/client/menu/AetheriumTheme.java \
+            src/client/java/com/aetherium/visuals/client/menu/CharacterMenuState.java \
+            src/client/java/com/aetherium/visuals/client/menu/AetheriumMenu.java \
+            src/client/java/com/aetherium/visuals/client/network/SkillMenuNetworking.java \
+            src/client/java/com/aetherium/visuals/client/effects/CelestialWaterRenderer.java \
+            src/client/java/com/aetherium/visuals/client/mixin/SlotPositionAccessor.java; do
+            test -s "$required" || { echo "Missing required source: $required"; exit 1; }
           done
-          if [ ! -d project/gradle ] && [ -d gradle ]; then
-            cp -a gradle project/
-          fi
-          test -d project/src
-          test -f project/build.gradle
-          test -f project/gradle.properties
-          test -f project/gradle/wrapper/gradle-wrapper.jar
-          echo "Java source files: $(find project/src -type f -name '*.java' | wc -l)"
-          echo "Resource files: $(find project/src -type f | wc -l)"
+          echo "Archive is valid; compiling the complete checked-in 0.28.0 source tree."
 
       - name: Set release version to 0.28.0
-        working-directory: project
         shell: bash
         run: |
           set -euo pipefail
@@ -76,21 +64,10 @@ jobs:
           grep '^mod_version=0.28.0$' gradle.properties
 
       - name: Build mod with Gradle
-        working-directory: project
         shell: bash
-        run: |
-          set -euo pipefail
-          for attempt in 1 2 3; do
-            echo "Gradle build attempt $attempt/3"
-            if ./gradlew clean build --no-daemon --refresh-dependencies; then
-              exit 0
-            fi
-            if [ "$attempt" -lt 3 ]; then sleep 20; fi
-          done
-          exit 1
+        run: ./gradlew clean build --no-daemon --stacktrace
 
       - name: Verify compiled Fabric JAR
-        working-directory: project
         shell: bash
         run: |
           set -euo pipefail
@@ -115,17 +92,17 @@ jobs:
           PY
 
       - name: Package complete 0.28.0 source
-        working-directory: project
+        shell: bash
         run: |
           set -euo pipefail
-          zip -qr ../aetherium-visuals-0.28.0-FULL-SOURCE.zip . \
-            -x './.gradle/*' './build/*' './*.zip'
+          zip -qr aetherium-visuals-0.28.0-FULL-SOURCE.zip . \
+            -x './.git/*' './.gradle/*' './build/*' './aetherium-visuals-0.28.0.zip' './*.zip'
 
       - name: Upload compiled JAR
         uses: actions/upload-artifact@v4
         with:
           name: AETHERIUM-VISUALS-0.28.0-JAR
-          path: project/build/libs/aetherium-visuals-0.28.0.jar
+          path: build/libs/aetherium-visuals-0.28.0.jar
           if-no-files-found: error
           retention-days: 90
 
