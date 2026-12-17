@@ -12,7 +12,8 @@ public final class AetheriumSystemsScreen extends Screen {
             {"PORTALES", "Conexiones permanentes, mundos de constelaciones y accesos."},
             {"GRIETAS", "Expediciones temporales, dificultad, jefes y clasificación."},
             {"DIVINIDADES", "Observación, notificaciones, pactos y conversaciones autorizadas."},
-            {"CIVILIZACIONES", "Población, diplomacia, comercio, dinastías y territorios."}
+            {"CIVILIZACIONES", "Población, diplomacia, comercio, dinastías y territorios."},
+            {"MERCADOS NPC", "Comerciantes de civilizaciones, stock persistente y compras validadas por Paper."}
     };
     private final Screen parent;
     private int selected;
