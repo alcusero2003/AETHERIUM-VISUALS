@@ -125,7 +125,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: AETHERIUM-VISUALS-0.31.0-DIAGNOSTICS
-          path: |
-            updates/
-            base-project/
+          path: patches/0.31.0/
           if-no-files-found: warn
