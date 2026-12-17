@@ -6,6 +6,7 @@ import com.aetherium.visuals.client.effects.DraconicLavaControls;
 import com.aetherium.visuals.client.effects.DraconicLavaRenderer;
 import com.aetherium.visuals.client.effects.WorldAmbientParticles;
 import com.aetherium.visuals.client.effects.DecorativeBlockParticles;
+import com.aetherium.visuals.client.effects.RiftFieldParticles;
 import com.aetherium.visuals.client.hud.AetheriumHud;
 import com.aetherium.visuals.client.npc.NpcListScreen;
 import com.aetherium.visuals.client.npc.NpcNetworking;
@@ -16,10 +17,13 @@ import com.aetherium.visuals.client.menu.AetheriumArt;
 import com.aetherium.visuals.client.menu.AetheriumCompare;
 import com.aetherium.visuals.client.menu.AetheriumPortraits;
 import com.aetherium.visuals.client.menu.AetheriumMenu;
+import com.aetherium.visuals.client.menu.AetheriumSystemsScreen;
 import com.aetherium.visuals.client.input.SkillHotkeyController;
 import com.aetherium.visuals.client.network.SkillMenuNetworking;
 import com.aetherium.visuals.client.network.CharacterMenuNetworking;
 import com.aetherium.visuals.client.network.WorldThemeNetworking;
+import com.aetherium.visuals.client.network.RiftFieldNetworking;
+import com.aetherium.visuals.client.market.MarketNetworking;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +40,9 @@ public final class AetheriumVisualsClient implements ClientModInitializer {
         DraconicLavaRenderer.register();
         DraconicLavaControls.register();
         WorldThemeNetworking.register();
+        RiftFieldNetworking.register();
+        RiftFieldParticles.register();
+        MarketNetworking.register();
         WorldAmbientParticles.register();
         DecorativeBlockParticles.register();
         SkillMenuNetworking.register();
@@ -49,9 +56,13 @@ public final class AetheriumVisualsClient implements ClientModInitializer {
             MinecraftClient client = MinecraftClient.getInstance();
             client.setScreen(new NpcListScreen(client.currentScreen));
         });
+        AetheriumSections.register("Sistemas", "Economía, portales, Grietas, divinidades y civilizaciones", "mundo", () -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            client.setScreen(new AetheriumSystemsScreen(client.currentScreen));
+        });
         AetheriumNotifications.register();
         AetheriumCompare.register();
         AetheriumPortraits.register();
-        LOGGER.info("AETHERIUM VISUALS 0.25.0 initialized for Minecraft 1.21.4");
+        LOGGER.info("AETHERIUM VISUALS 0.34.0 initialized for Minecraft 1.21.4");
     }
 }
