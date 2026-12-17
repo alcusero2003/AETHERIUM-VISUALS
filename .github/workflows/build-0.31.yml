@@ -1,0 +1,129 @@
+name: Build AETHERIUM-VISUALS 0.31.0
+
+on:
+  push:
+    branches:
+      - update/visual-0.31.0
+    paths:
+      - '.github/workflows/build-0.31.yml'
+      - 'patches/0.31.0/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout 0.31.0 patch
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle 8.12.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12.1'
+
+      - name: Checkout complete 0.28.0 Gradle project
+        uses: actions/checkout@v4
+        with:
+          ref: update/visual-0.28.0
+          path: base-project
+
+      - name: Integrate 0.29.0 and 0.30.0 source plus 0.31.0 patch
+        id: project
+        shell: bash
+        run: |
+          set -euo pipefail
+          workspace="$GITHUB_WORKSPACE"
+          project_dir="$workspace/base-project"
+          mkdir -p "$workspace/updates/0.29.0" "$workspace/updates/0.30.0"
+          test -f "$project_dir/build.gradle"
+          test -f "$project_dir/settings.gradle"
+          test -f "$project_dir/gradle.properties"
+          test -d "$project_dir/src"
+
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/alcusero2003/AETHERIUM-VISUALS/update/visual-0.29.0/aetherium-visuals-0.29.0%20(1).zip" \
+            -o "$workspace/updates/0.29.0/source.zip"
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/alcusero2003/AETHERIUM-VISUALS/main/aetherium-visuals-0.30.0.zip" \
+            -o "$workspace/updates/0.30.0/source.zip"
+
+          for version in 0.29.0 0.30.0; do
+            unzip -t "$workspace/updates/$version/source.zip"
+            mkdir -p "$workspace/updates/$version/extracted"
+            unzip -q "$workspace/updates/$version/source.zip" -d "$workspace/updates/$version/extracted"
+            src_dir="$(find "$workspace/updates/$version/extracted" -type d -name src -print -quit)"
+            test -n "$src_dir"
+            test -n "$(find "$src_dir" -type f -name '*.java' -print -quit)"
+            cp -a "$src_dir/." "$project_dir/src/"
+            echo "Integrated source archive $version from $src_dir"
+          done
+
+          test -d "$workspace/patches/0.31.0/src"
+          cp -a "$workspace/patches/0.31.0/src/." "$project_dir/src/"
+          portraits="$project_dir/src/client/java/com/aetherium/visuals/client/menu/AetheriumPortraits.java"
+          if test -f "$portraits"; then
+            perl -0pi -e 's/^(\s*)static\s+void\s+decor\(/$1public static void decor(/m' "$portraits"
+          fi
+          sed -i 's/^mod_version=.*/mod_version=0.31.0/' "$project_dir/gradle.properties"
+          grep -q '^mod_version=0.31.0$' "$project_dir/gradle.properties"
+          echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
+          echo "Java source count: $(find "$project_dir/src" -type f -name '*.java' | wc -l)"
+          echo "Resource count: $(find "$project_dir/src" -type f \( -name '*.png' -o -name '*.json' -o -name '*.ogg' \) | wc -l)"
+
+      - name: Compile AETHERIUM-VISUALS 0.31.0
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        run: gradle clean build --no-daemon --stacktrace
+
+      - name: Verify Fabric JAR
+        shell: bash
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        run: |
+          set -euo pipefail
+          jar_file="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' | head -n 1)"
+          test -n "$jar_file"
+          test -s "$jar_file"
+          unzip -p "$jar_file" fabric.mod.json > "$RUNNER_TEMP/fabric.mod.json"
+          python - "$RUNNER_TEMP/fabric.mod.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as f:
+              meta = json.load(f)
+          assert meta.get("id") == "aetherium_visuals", meta
+          assert meta.get("version") == "0.31.0", meta
+          assert meta.get("depends", {}).get("minecraft") == "1.21.4", meta
+          assert meta.get("entrypoints", {}).get("client"), "Missing Fabric client entrypoint"
+          print("Verified AETHERIUM-VISUALS", meta["version"], "for Minecraft", meta["depends"]["minecraft"])
+          PY
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          cp "$jar_file" "$GITHUB_WORKSPACE/output/AETHERIUM-VISUALS-0.31.0.jar"
+
+      - name: Package complete source project
+        shell: bash
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        run: |
+          set -euo pipefail
+          zip -qr "$GITHUB_WORKSPACE/output/AETHERIUM-VISUALS-0.31.0-SOURCE.zip" . -x ".git/*" ".gradle/*" "build/*" "**/.git/*" "**/.gradle/*" "**/build/*"
+
+      - name: Upload 0.31.0 JAR and source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: AETHERIUM-VISUALS-0.31.0
+          path: output/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AETHERIUM-VISUALS-0.31.0-DIAGNOSTICS
+          path: patches/0.31.0/
+          if-no-files-found: warn
