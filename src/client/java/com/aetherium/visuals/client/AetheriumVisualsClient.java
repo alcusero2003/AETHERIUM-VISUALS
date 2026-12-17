@@ -16,6 +16,7 @@ import com.aetherium.visuals.client.menu.AetheriumArt;
 import com.aetherium.visuals.client.menu.AetheriumCompare;
 import com.aetherium.visuals.client.menu.AetheriumPortraits;
 import com.aetherium.visuals.client.menu.AetheriumMenu;
+import com.aetherium.visuals.client.menu.AetheriumSystemsScreen;
 import com.aetherium.visuals.client.input.SkillHotkeyController;
 import com.aetherium.visuals.client.network.SkillMenuNetworking;
 import com.aetherium.visuals.client.network.CharacterMenuNetworking;
@@ -49,9 +50,13 @@ public final class AetheriumVisualsClient implements ClientModInitializer {
             MinecraftClient client = MinecraftClient.getInstance();
             client.setScreen(new NpcListScreen(client.currentScreen));
         });
+        AetheriumSections.register("Sistemas", "Economía, portales, Grietas, divinidades y civilizaciones", "mundo", () -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            client.setScreen(new AetheriumSystemsScreen(client.currentScreen));
+        });
         AetheriumNotifications.register();
         AetheriumCompare.register();
         AetheriumPortraits.register();
-        LOGGER.info("AETHERIUM VISUALS 0.25.0 initialized for Minecraft 1.21.4");
+        LOGGER.info("AETHERIUM VISUALS 0.30.0 initialized for Minecraft 1.21.4");
     }
 }
