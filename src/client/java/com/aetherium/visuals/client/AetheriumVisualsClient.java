@@ -9,6 +9,8 @@ import com.aetherium.visuals.client.effects.DecorativeBlockParticles;
 import com.aetherium.visuals.client.hud.AetheriumHud;
 import com.aetherium.visuals.client.npc.NpcListScreen;
 import com.aetherium.visuals.client.npc.NpcNetworking;
+import com.aetherium.visuals.client.divinity.DivinityChatScreen;
+import com.aetherium.visuals.client.civilization.CivilizationScreen;
 import com.aetherium.visuals.client.menu.AetheriumSections;
 import net.minecraft.client.MinecraftClient;
 import com.aetherium.visuals.client.hud.AetheriumNotifications;
@@ -48,6 +50,14 @@ public final class AetheriumVisualsClient implements ClientModInitializer {
         AetheriumSections.register("NPC", "Personajes y aldeanos del mundo", "razas", () -> {
             MinecraftClient client = MinecraftClient.getInstance();
             client.setScreen(new NpcListScreen(client.currentScreen));
+        });
+        AetheriumSections.register("Divinidades", "Comunicaciones públicas y notificaciones de entidades", "dioses", () -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            client.setScreen(new DivinityChatScreen(client.currentScreen));
+        });
+        AetheriumSections.register("Civilizaciones", "Pueblos, reinos y relaciones interdimensionales", "mundo", () -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            client.setScreen(new CivilizationScreen(client.currentScreen));
         });
         AetheriumNotifications.register();
         AetheriumCompare.register();
