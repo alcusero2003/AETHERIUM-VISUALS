@@ -69,6 +69,10 @@ jobs:
 
           test -d "$workspace/patches/0.31.0/src"
           cp -a "$workspace/patches/0.31.0/src/." "$project_dir/src/"
+          portraits="$project_dir/src/client/java/com/aetherium/visuals/client/menu/AetheriumPortraits.java"
+          if test -f "$portraits"; then
+            perl -0pi -e 's/^(\\s*)static\\s+void\\s+decor\\(/$1public static void decor(/m' "$portraits"
+          fi
           sed -i 's/^mod_version=.*/mod_version=0.31.0/' "$project_dir/gradle.properties"
           grep -q '^mod_version=0.31.0$' "$project_dir/gradle.properties"
           echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
