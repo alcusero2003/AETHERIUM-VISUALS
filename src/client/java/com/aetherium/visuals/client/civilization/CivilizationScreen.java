@@ -31,9 +31,6 @@ public final class CivilizationScreen extends Screen {
         panelHeight = Math.min(320, height - 16);
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
-        addDrawableChild(ButtonWidget.builder(Text.literal("Actualizar"), b -> {
-            if (client != null && client.player != null) client.player.networkHandler.sendChatCommand("civilizaciones");
-        }).dimensions(left + panelWidth - 160, top + panelHeight - 28, 76, 18).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Cerrar"), b -> close())
                 .dimensions(left + panelWidth - 76, top + panelHeight - 28, 64, 18).build());
     }
