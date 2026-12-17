@@ -110,7 +110,7 @@ jobs:
         working-directory: ${{ steps.project.outputs.project_dir }}
         run: |
           set -euo pipefail
-          zip -qr "$GITHUB_WORKSPACE/output/AETHERIUM-VISUALS-0.31.0-SOURCE.zip" .
+          zip -qr "$GITHUB_WORKSPACE/output/AETHERIUM-VISUALS-0.31.0-SOURCE.zip" . -x ".git/*" ".gradle/*" "build/*" "**/.git/*" "**/.gradle/*" "**/build/*"
 
       - name: Upload 0.31.0 JAR and source ZIP
         uses: actions/upload-artifact@v4
