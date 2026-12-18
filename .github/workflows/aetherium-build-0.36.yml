@@ -5,6 +5,7 @@ on:
     paths:
       - 'AETHERIUM-VISUALS-0.36.0-PARTE-*.zip'
       - '.github/workflows/aetherium-build-0.36.yml'
+      - '.github/workflows/BUILD-0.36.0-TRIGGER.txt'
   workflow_dispatch:
 
 permissions:
