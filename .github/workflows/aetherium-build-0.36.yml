@@ -40,6 +40,15 @@ jobs:
           test -f "$RUNNER_TEMP/aetherium-project/gradle.properties"
           test -f "$RUNNER_TEMP/aetherium-project/src/main/resources/fabric.mod.json"
 
+      - name: Fix NPC screens access to portrait decorations
+        shell: bash
+        run: |
+          set -euo pipefail
+          portraits="$RUNNER_TEMP/aetherium-project/src/client/java/com/aetherium/visuals/client/menu/AetheriumPortraits.java"
+          test -f "$portraits"
+          sed -i 's/^    static void decor(/    public static void decor(/' "$portraits"
+          grep -q '^    public static void decor(' "$portraits"
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
