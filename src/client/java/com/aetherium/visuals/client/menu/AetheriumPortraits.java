@@ -28,7 +28,7 @@ public final class AetheriumPortraits {
         decor(c, "menu_" + name, x, y, size, size);
     }
 
-    public static void decor(DrawContext c, String name, int x, int y, int w, int h) {
+    static void decor(DrawContext c, String name, int x, int y, int w, int h) {
         Identifier texture = Identifier.of("aetherium", "textures/gui/decor/" + name + ".png");
         if (MinecraftClient.getInstance().getResourceManager().getResource(texture).isEmpty()) return;
         c.drawTexture(RenderLayer::getGuiTextured, texture, x, y, 0, 0, w, h, w, h);
