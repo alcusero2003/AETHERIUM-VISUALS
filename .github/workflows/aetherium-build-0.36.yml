@@ -69,15 +69,24 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          jars=(build/libs/*.jar)
-          if [ ! -e "${jars[0]}" ]; then
-            echo 'ERROR: Gradle terminó pero no generó ningún JAR.' >&2
+          shopt -s nullglob
+          all_jars=(build/libs/*.jar)
+          jars=()
+          for jar in "${all_jars[@]}"; do
+            case "$jar" in
+              *-sources.jar|*-javadoc.jar) ;;
+              *) jars+=("$jar") ;;
+            esac
+          done
+          if [ "${#jars[@]}" -eq 0 ]; then
+            echo 'ERROR: No se encontró el JAR ejecutable del mod (solo se excluyen sources/javadoc).' >&2
+            printf 'Archivos encontrados: %s\n' "${all_jars[@]:-ninguno}"
             exit 1
           fi
           for jar in "${jars[@]}"; do
-            echo "JAR generado: $jar"
+            echo "JAR del mod: $jar"
             unzip -p "$jar" fabric.mod.json | grep -E '"id"[[:space:]]*:[[:space:]]*"aetherium_visuals"'
-            unzip -p "$jar" fabric.mod.json | grep -E '"version"[[:space:]]*:[[:space:]]*"0\.36\.0"'
+            unzip -p "$jar" fabric.mod.json | grep -E '"version"[[:space:]]*:[[:space:]]*"0\\.36\\.0"'
           done
 
       - name: Upload compiled JAR
