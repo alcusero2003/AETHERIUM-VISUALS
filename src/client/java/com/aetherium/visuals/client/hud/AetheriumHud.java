@@ -5,6 +5,7 @@ import com.aetherium.visuals.client.menu.AetheriumPortraits;
 import com.aetherium.visuals.client.menu.AetheriumSectionScreen;
 import com.aetherium.visuals.client.menu.AetheriumTheme;
 import com.aetherium.visuals.client.menu.CharacterMenuState;
+import com.aetherium.visuals.client.profile.ProfileNetworking;
 import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;

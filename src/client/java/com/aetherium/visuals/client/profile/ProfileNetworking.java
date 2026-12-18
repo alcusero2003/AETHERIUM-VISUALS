@@ -12,23 +12,20 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 
-/** Extended profile (pact, titles, rank, faction, guild, money) sent by the server, protocol v1. */
+/** Extended profile sent by the AETHERIUM server plugin. */
 public final class ProfileNetworking {
     public record Title(String category, String text) {}
 
     public static String pactType = "", pactName = "", rank = "", faction = "", guild = "", clan = "", equipped = "";
-    public static int favor = -1; // -1: the server did not report it
+    public static int favor = -1;
     public static double money;
     public static List<Title> titles = List.of();
     public static boolean received;
 
     private ProfileNetworking() {}
 
-    private record Raw(Id<Raw> id, byte[] data) implements CustomPayload {
-        @Override
-        public Id<? extends CustomPayload> getId() {
-            return id;
-        }
+    private record Raw(CustomPayload.Id<Raw> id, byte[] data) implements CustomPayload {
+        @Override public CustomPayload.Id<? extends CustomPayload> getId() { return id; }
     }
 
     private static final CustomPayload.Id<Raw> REPLY_ID = new CustomPayload.Id<>(Identifier.of("aetherium", "player_profile"));
@@ -36,28 +33,22 @@ public final class ProfileNetworking {
 
     private static PacketCodec<RegistryByteBuf, Raw> codec(CustomPayload.Id<Raw> id) {
         return new PacketCodec<>() {
-            @Override
-            public Raw decode(RegistryByteBuf buf) {
+            @Override public Raw decode(RegistryByteBuf buf) {
                 byte[] data = new byte[buf.readableBytes()];
                 buf.readBytes(data);
                 return new Raw(id, data);
             }
-
-            @Override
-            public void encode(RegistryByteBuf buf, Raw value) {
-                buf.writeBytes(value.data());
-            }
+            @Override public void encode(RegistryByteBuf buf, Raw value) { buf.writeBytes(value.data()); }
         };
     }
 
     public static void register() {
         PayloadTypeRegistry.playC2S().register(REQUEST_ID, codec(REQUEST_ID));
         PayloadTypeRegistry.playS2C().register(REPLY_ID, codec(REPLY_ID));
-        ClientPlayNetworking.registerGlobalReceiver(REPLY_ID, (payload, context) ->
-                context.client().execute(() -> read(payload.data())));
+        ClientPlayNetworking.registerGlobalReceiver(REPLY_ID,
+                (payload, context) -> context.client().execute(() -> read(payload.data())));
     }
 
-    /** Asks the server for fresh data; ignored when the plugin is not installed. */
     public static void request() {
         if (ClientPlayNetworking.canSend(REQUEST_ID)) ClientPlayNetworking.send(new Raw(REQUEST_ID, new byte[]{1}));
     }
@@ -65,7 +56,7 @@ public final class ProfileNetworking {
     private static void read(byte[] data) {
         try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(data))) {
             int version = in.readUnsignedByte();
-            if (version != 1 && version != 2) return; // unknown protocol
+            if (version != 1 && version != 2) return;
             pactType = in.readUTF();
             pactName = in.readUTF();
             rank = in.readUTF();
@@ -83,7 +74,7 @@ public final class ProfileNetworking {
             }
             received = true;
         } catch (IOException ignored) {
-            // A damaged message is dropped; the last good data stays.
+            // Ignore malformed server data and keep the last valid profile.
         }
     }
 
