@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.aetherium.visuals.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "SlotPositionAccessor",
+    "HandledScreenAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
