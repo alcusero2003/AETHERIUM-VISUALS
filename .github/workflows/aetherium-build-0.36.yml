@@ -1,0 +1,80 @@
+name: AETHERIUM VISUALS 0.36.0 - Build JAR
+
+on:
+  push:
+    paths:
+      - 'AETHERIUM-VISUALS-0.36.0-PARTE-*.zip'
+      - '.github/workflows/aetherium-build-0.36.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  JAVA_VERSION: '21'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Reconstruct complete source from the three ZIP parts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/aetherium-project"
+          shopt -s nullglob
+          parts=(AETHERIUM-VISUALS-0.36.0-PARTE-*-DE-3.zip)
+          if [ "${#parts[@]}" -ne 3 ]; then
+            echo "ERROR: Se esperaban exactamente 3 partes y se encontraron ${#parts[@]}" >&2
+            exit 1
+          fi
+          for part in "${parts[@]}"; do
+            echo "Extrayendo $part"
+            unzip -oq "$part" -d "$RUNNER_TEMP/aetherium-project"
+          done
+          test -f "$RUNNER_TEMP/aetherium-project/gradlew"
+          test -f "$RUNNER_TEMP/aetherium-project/build.gradle"
+          test -f "$RUNNER_TEMP/aetherium-project/gradle.properties"
+          test -f "$RUNNER_TEMP/aetherium-project/src/main/resources/fabric.mod.json"
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Build with Gradle
+        working-directory: ${{ runner.temp }}/aetherium-project
+        shell: bash
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --version
+          ./gradlew clean build --no-daemon
+
+      - name: Verify generated mod JAR
+        working-directory: ${{ runner.temp }}/aetherium-project
+        shell: bash
+        run: |
+          set -euo pipefail
+          jars=(build/libs/*.jar)
+          if [ ! -e "${jars[0]}" ]; then
+            echo 'ERROR: Gradle terminó pero no generó ningún JAR.' >&2
+            exit 1
+          fi
+          for jar in "${jars[@]}"; do
+            echo "JAR generado: $jar"
+            unzip -p "$jar" fabric.mod.json | grep -E '"id"[[:space:]]*:[[:space:]]*"aetherium_visuals"'
+            unzip -p "$jar" fabric.mod.json | grep -E '"version"[[:space:]]*:[[:space:]]*"0\.36\.0"'
+          done
+
+      - name: Upload compiled JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: AETHERIUM-VISUALS-0.36.0-JAR
+          path: ${{ runner.temp }}/aetherium-project/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
