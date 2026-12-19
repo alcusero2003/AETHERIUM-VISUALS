@@ -34,7 +34,13 @@ public final class AetheriumArt {
         ORCO("guerrero_orco", "Guerrero orco", 0.5F, 1280, 1024),
         KRAKEN("kraken", "Kraken", 0.5F, 1280, 720),
         CAMPAMENTO("navidad_campamento", "Navidad: campamento", 0.4F, 1280, 720),
-        TRAVESURA("navidad_travesura", "Navidad: travesura", 0.6F, 1280, 720);
+        TRAVESURA("navidad_travesura", "Navidad: travesura", 0.6F, 1280, 720),
+        PORTAL("portal_vacio", "Portal del Vacío", 0.5F, 1280, 720),
+        SENOR("senor_vacio", "Señor del Vacío", 0.5F, 1280, 720),
+        ZORRO("kitsune_lunar", "Kitsune lunar", 0.5F, 1280, 720),
+        ELFICO("reino_elfico", "Reino élfico", 0.5F, 1280, 720),
+        CIUDAD("ciudad_celeste", "Ciudad celeste", 0.5F, 1280, 720),
+        NUBES("castillo_nubes", "Castillo de nubes", 0.5F, 1280, 720);
 
         final Identifier id, thumb;
         final String label;

@@ -32,7 +32,7 @@ public final class HudEditorScreen extends Screen {
         toggle(left, row++, () -> "Avisos: " + yes(AetheriumHud.notifications),
                 () -> AetheriumHud.notifications = !AetheriumHud.notifications);
         addDrawableChild(ButtonWidget.builder(Text.literal("Guardar y volver"), b -> close())
-                .dimensions(left, 24 + row * 20, 130, 18).build());
+                .dimensions(width / 2 - 70, 24 + 8 * 20 + 6, 140, 18).build());
     }
 
     private static String yes(boolean value) {
@@ -43,7 +43,7 @@ public final class HudEditorScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal(label.get()), b -> {
             action.run();
             b.setMessage(Text.literal(label.get()));
-        }).dimensions(left, 24 + row * 20, 130, 18).build());
+        }).dimensions(width / 2 - 140 + (row / 8) * 142, 24 + (row % 8) * 20, 138, 18).build());
     }
 
     @Override

@@ -13,6 +13,9 @@
     ]
   },
   "mixins": ["aetherium_visuals.mixins.json"],
+  "recommends": {
+    "aetherium": ">=0.4.0"
+  },
   "depends": {
     "fabricloader": ">=0.16.10",
     "minecraft": "1.21.4",

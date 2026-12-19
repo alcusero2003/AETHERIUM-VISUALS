@@ -19,7 +19,7 @@ public final class AetheriumGalleryScreen extends Screen {
     @Override
     protected void init() {
         // 4 x 4 grid of 16:9 thumbnails that fits any GUI size.
-        cellH = (height - 66) / 4;
+        cellH = (height - 66) / ((AetheriumArt.Art.values().length + 3) / 4);
         cellW = Math.min((width - 16) / 4, cellH * 16 / 9);
         left = (width - cellW * 4) / 2;
         addDrawableChild(ButtonWidget.builder(Text.literal("Automático"), b -> pick(null))
