@@ -1,8 +1,8 @@
-# AETHERIUM-VISUALS 0.21.0
+# AETHERIUM-VISUALS 0.38.0
 
 Client-side visual engine for AETHERIUM on Minecraft Java 1.21.4, Fabric and Java 21.
 
-## Included in 0.21.0
+## Included in 0.38.0
 
 ### AETHERIUM menu and interface
 - Custom AETHERIUM hub and illustrated section screens.
@@ -26,8 +26,8 @@ The fluid effects reuse vanilla sprites and do not require shaders or GeckoLib. 
 
 ## Requirements
 - Minecraft Java 1.21.4
-- Fabric Loader 0.16.10 or newer
-- Fabric API 0.119.2+1.21.4
+- Fabric Loader 0.38.0 or newer
+- Fabric API 0.38.0+1.21.4
 - Java 21
 
 ## Controls
