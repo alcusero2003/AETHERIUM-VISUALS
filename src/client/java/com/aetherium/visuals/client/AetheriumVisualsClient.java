@@ -1,5 +1,7 @@
 package com.aetherium.visuals.client;
 
+import com.aetherium.visuals.client.integration.AetheriumCoreLink;
+
 import com.aetherium.visuals.client.effects.CelestialWaterControls;
 import com.aetherium.visuals.client.effects.CelestialWaterRenderer;
 import com.aetherium.visuals.client.effects.DraconicLavaControls;
@@ -57,6 +59,7 @@ public final class AetheriumVisualsClient implements ClientModInitializer {
         AetheriumPortraits.register();
         AetheriumContainerSkin.register();
         com.aetherium.visuals.client.menu.AetheriumStationScreen.register();
-        LOGGER.info("AETHERIUM VISUALS 0.37.0 initialized for Minecraft 1.21.4");
+        AetheriumCoreLink.connect();
+        LOGGER.info("AETHERIUM VISUALS 0.38.0 initialized for Minecraft 1.21.4");
     }
 }
