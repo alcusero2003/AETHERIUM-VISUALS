@@ -3,7 +3,6 @@ package com.aetherium.visuals.client.integration;
 import com.aetherium.visuals.client.AetheriumVisualsClient;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.entrypoint.EntrypointException;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationHandler;
